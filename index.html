@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Jegertrening</title>
+<meta name="description" content="Gratis øvingsspill til jegerprøven: se gjennom siktet, øv på arter med ekte foto, ettersøk, jakttider og tentamen.">
+<meta property="og:title" content="Jegertrening"><meta property="og:description" content="Gratis øvingsspill til jegerprøven: se gjennom siktet, øv på arter med ekte foto, ettersøk, jakttider og tentamen."><meta property="og:type" content="website"><meta property="og:locale" content="nb_NO">
+<meta name="theme-color" content="#0c211d"><meta name="apple-mobile-web-app-title" content="Jegertrening"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#14312b;--deep:#0c211d;--up:#1f443b;--line:#3b665a;--ink:#eef4ea;--mut:#b3c9bd;--or:#ff7a2f;--ok:#a8dc7c;--bad:#ffac98}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,9vw,52px)}h2{font-size:32px}h3{font-size:22px}
+p{margin:0}
+button{font:600 17px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:8px;min-height:48px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.go{background:var(--or);border-color:var(--or);color:#241003}
+a{color:var(--ink)}
+.view{display:none}.view.on{display:block}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px 40px}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#hero{display:block;width:100%;height:clamp(230px,42vh,400px)}
+.modes{display:grid;gap:10px;margin:12px 0 26px}
+.modes button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:14px 16px}
+.modes b{font:700 24px/1.1 "Barlow Condensed",Barlow,sans-serif}
+.modes span{grid-column:1;font-weight:400;font-size:15px;color:var(--mut)}
+.modes .go span{color:#3d1c07}
+.modes i:empty{display:none}.modes i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:15px;text-align:right}
+.note{font-size:15px;color:var(--mut);display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+<main id="home" class="view on">
+  <canvas id="hero" aria-label="En hjort i morgentåke"></canvas>
+  <div class="wrap">
+    <h1>Jegertrening</h1>
+    <p class="mut">Øv til jegerprøven med reglene som gjelder etter 1. juli 2026.</p>
+    <div class="modes" style="margin:18px 0 26px">
+      <button id="m-rep"><b>Dagens repetisjon</b><span>Det du svarte feil på, tilbake etter 1, 3 og 7 dager.</span><i id="s-rep"></i></button>
+      <button id="m-klar"><b>Hvor klar er du?</b><span>Svakeste emner, og hva du bør øve på i dag.</span><i id="s-klar"></i></button>
+    </div>
+    <h2>Ute på jakt</h2>
+    <div class="modes">
+      <button class="go" id="m-sikt"><b>I siktet</b><span>Se dyret gjennom kikkertsiktet. Skyt, vent eller la gå.</span><i id="s-sikt"></i></button>
+      <button id="m-sok"><b>Ettersøk</b><span>Les skuddtegn, tolk treffet og følg sporet.</span><i id="s-sok"></i></button>
+      <button id="m-hag"><b>Haglejakt</b><span>Rype, and og due i fart. Bedøm hold og skuddfelt.</span><i id="s-hagle"></i></button>
+      <button id="m-art"><b>Hvilken art er det?</b><span>Kjenn igjen fugl og dyr på ekte foto.</span><i id="s-art"></i></button>
+      <button id="m-forv"><b>Forvekslingsarter</b><span>To bilder side om side. Trykk på riktig art.</span><i id="s-forv"></i></button>
+    </div>
+    <h2>Teori</h2>
+    <div class="modes">
+      <button id="m-ov"><b>Øving</b><span>Ett spørsmål om gangen, med forklaring.</span><i id="s-ov"></i></button>
+      <button id="m-tid"><b>Er det jakttid?</b><span>Art og dato. Flest mulig på 60 sekunder.</span><i id="s-tid"></i></button>
+      <button id="m-eks"><b>Tentamen</b><span>50 spørsmål, åtte av dem med foto. 50 minutter, 40 riktige.</span><i id="s-eks"></i></button>
+    </div>
+    <div class="note">
+      <p>Spørsmålene er laget for øving og er ikke de offisielle eksamensspørsmålene. Kontroller alltid mot kursboka og gjeldende regler.</p>
+      <p>Regelgrunnlag: viltressursloven og forskrift om utøvelse av jakt, felling og fangst, slik de er gjengitt i <a href="https://www.njff.no/jegerproven/jegerprovesamlinger/samling-6-lover-og-forskrifter/_/attachment/inline/20880348-b620-4b9f-9ede-603fe2686a6f:009e12852e8b1e8301043bb749725253856510b0/lover_og_forskrifter_2026.pdf">Jegerens lovsamling, august 2026</a>, og <a href="https://www.miljodirektoratet.no/globalassets/alle-tema/jakt-felling-og-fangst/jakt--og-fangsttider-2022-2028_a3.pdf">jakttidene 2022–2028</a>. Skuddtegn og ventetid følger <a href="https://www.averoy.kommune.no/_f/p1/id12a2dee-f4d3-4b0f-9307-9395f476df45/jakt-pa-hjort-radyr-og-elg.pdf">heftet Jakt på hjort, rådyr og elg</a>.</p>
+      <p>Artsbildene er foto med fri lisens fra Wikimedia Commons. Fotograf og lisens står ved hvert bilde etter at du har svart, og samlet på siden om kilder.</p>
+      <p>Jegertrening er et gratis, uoffisielt øvingsspill uten reklame. Det er ikke laget av eller godkjent av NJFF eller Miljødirektoratet.</p>
+      <p><a href="om.html">Kilder, bilder, personvern og meld feil</a></p>
+    </div>
+  </div>
+</main>
+
+<style>
+#sikt.on,#felt.on{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;background:#050b09}
+.hud{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--deep)}
+.hud button,.top button{min-height:44px;padding:6px 14px;font-size:15px}
+.hud p{flex:1;font-size:15px;line-height:1.3}
+.hud b{display:block;font-size:16px}
+#stage,#fst{position:relative;overflow:hidden}
+#scope,#fc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.ctl{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:10px 12px 14px;background:var(--deep)}
+.ctl button{min-height:58px;font-size:19px}
+.sheet{position:absolute;inset:0;overflow:auto;background:#0c211df2;display:none;padding:20px 16px}
+.sheet.on{display:grid}
+.sheet>div{margin:auto;width:100%;max-width:520px;display:grid;gap:14px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
+.facts dt{color:var(--mut)}.facts dd{margin:0;font-weight:600}
+#anat{width:100%;height:210px;display:block;background:#d9e3d2;border-radius:8px}
+.v-ok{color:var(--ok)}.v-bad{color:var(--bad)}.v-half{color:#ffd98a}
+.src{font-size:14px;color:var(--mut)}
+#fc{cursor:pointer}
+#fmsg{position:absolute;left:12px;right:12px;top:10px;margin:0 auto;max-width:560px;background:#0c211de6;border-radius:8px;padding:9px 14px;font-weight:500;text-align:center;pointer-events:none}
+#smsg{position:absolute;left:12px;right:12px;top:10px;margin:0 auto;max-width:560px;background:#0c211de6;border-radius:8px;padding:9px 14px;font-weight:500;text-align:center;pointer-events:none}
+.hint{position:absolute;right:12px;bottom:12px;min-height:44px;padding:8px 18px;font-size:16px;background:var(--deep);touch-action:none}.hint[hidden],#smsg[hidden]{display:none}
+.hud,.ctl,#stage,#fst{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#sikt .ctl button,#fctl.to button{touch-action:none}
+#sikt.etter #b-la,#sikt.etter #b-zoom{visibility:hidden}
+#fctl:empty{display:none}#fctl.to{grid-template-columns:1fr 1fr}#fctl.en,#fctl.sta{grid-template-columns:minmax(0,1fr)}
+#fctl.sta button{min-height:50px;font-size:17px}#fctl .ex{margin:0;background:var(--bg)}
+</style>
+<section id="sikt" class="view" aria-label="I siktet">
+  <div class="hud"><button data-home>Avslutt</button><p><b id="h-t"></b><span id="h-s" class="mut"></span></p><button id="snd" aria-pressed="true">Lyd på</button></div>
+  <div id="stage">
+    <canvas id="scope" tabindex="0" aria-label="Kikkertsikte. Dra eller bruk piltastene for å sikte. Mellomrom skyter, L lar dyret gå, Z zoomer."></canvas>
+    <p id="smsg" role="status" hidden></p><button class="hint" id="shint">Hint</button>
+    <div class="sheet" id="sheet" aria-live="polite"><div id="sheetin"></div></div>
+  </div>
+  <div class="ctl"><button id="b-la">La gå</button><button id="b-zoom">Zoom</button><button id="b-sk" class="go">Skyt</button></div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;font-weight:600}
+.cats{display:grid;gap:10px;margin-top:16px}
+.cats button{display:flex;justify-content:space-between;gap:12px;text-align:left;align-items:center}
+.bar{height:6px;background:var(--deep);border-radius:3px;margin-bottom:20px}.bar i{display:block;height:100%;background:var(--or);border-radius:3px}
+.q{font:700 27px/1.15 "Barlow Condensed",Barlow,sans-serif;margin:6px 0 18px}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;font-weight:500;padding:13px 16px}
+.opts .kutt{opacity:.45;text-decoration:line-through}
+.tips{background:var(--deep);border-radius:8px;padding:12px 16px;margin:0 0 14px}.hk{margin-top:12px;width:100%}
+.opts .pick{border-color:var(--ink);background:#33655a}
+.opts .r{background:#2f5a27;border-color:var(--ok)}
+.opts .w{background:#6b2b1f;border-color:var(--bad)}
+.ex{background:var(--deep);border-radius:8px;padding:14px 16px;margin-top:14px;display:grid;gap:6px}
+.nav{display:flex;gap:10px;margin-top:18px}.nav button{flex:1}
+.big{font:700 84px/1 "Barlow Condensed",Barlow,sans-serif}
+.rev{display:grid;gap:16px;margin-top:22px}.rev div{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:4px}
+.art{font:700 48px/1 "Barlow Condensed",Barlow,sans-serif}
+.date{font:700 clamp(54px,17vw,92px)/1 "Barlow Condensed",Barlow,sans-serif;color:var(--or);margin:4px 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{min-height:76px;font-size:20px}
+#t-fb{min-height:54px;margin:14px 0}
+.foto{display:block;width:100%;height:auto;max-height:42vh;object-fit:contain;background:#050b09;border-radius:8px;margin-bottom:14px}
+.foto.lite{max-height:170px;margin:4px 0}
+.par{display:grid;gap:10px}.par button{padding:0;overflow:hidden;display:grid;border-width:2px}.par img{display:block;width:100%;height:clamp(150px,27vh,300px);object-fit:contain;background:#050b09}
+.par span{padding:8px 12px;font-size:16px;text-align:left}.par button:disabled{color:var(--ink);opacity:1}.par .r{background:#2f5a27;border-color:var(--ok)}.par .w{background:#6b2b1f;border-color:var(--bad)}
+@media (min-width:560px){.par{grid-template-columns:1fr 1fr}}
+.emner{display:grid;gap:18px;margin-top:12px}.emner>div{display:grid;grid-template-columns:1fr auto;gap:4px 12px}.emner .bar{grid-column:1/3;margin:0}.emner .mut{grid-column:1/3;font-size:15px}
+</style>
+<section id="felt" class="view" aria-label="Spill">
+  <div class="hud"><button data-home>Avslutt</button><p><b id="f-t"></b><span id="f-s" class="mut"></span></p><button id="snd2" aria-pressed="true">Lyd på</button></div>
+  <div id="fst"><canvas id="fc" aria-label="Spillflate"></canvas><p id="fmsg" role="status" hidden></p><button class="hint" id="fhint" hidden>Hint</button><div class="sheet" id="fsheet"><div id="fsheetin"></div></div></div>
+  <div class="ctl" id="fctl"></div>
+</section>
+<section id="quiz" class="view"><div class="wrap" id="qbox"></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i), R=Math.random, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const KEY='jegertrening1';let S={feil:[],sett:{},sikt:0,tid:0,eks:0};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+/* ---------- Spørsmål: [emne, spørsmål, RIKTIG, feil, feil, forklaring, kilde]. Legg nye til nederst: rekkefølgen er id. ---------- */
+const CAT={l:'Lover og forskrifter',v:'Våpen og sikkerhet',h:'Forsvarlig jakt og ettersøk',a:'Arter og jakttider',j:'Jaktformer og jakthund',k:'Etter at viltet er felt'},KV={l:12,a:14,v:9,h:8,j:4,k:3};
+const VL='Viltressursloven § ',UF='Utøvelsesforskriften § ';
+const Q=[
+['l','Hvilken lov er hovedloven for jakt i Norge i dag?','Viltressursloven','Viltloven av 1981','Friluftsloven','Viltressursloven trådte i kraft 1. juli 2026 og erstattet viltloven av 1981. Eldre øvingsoppgaver kan vise til feil lov.','Viltressursloven'],
+['l','Når går jaktåret?','1. april til 31. mars','1. januar til 31. desember','1. september til 31. august','Jegeravgiften betales for jaktåret, som følger datoene 1. april til 31. mars.',VL+'16'],
+['l','Når er all jakt forbudt rundt jul?','24. til 31. desember','23. desember til 1. januar','24. til 26. desember','Forbudet gjelder alle arter, også dem som har jakttid resten av vinteren.',VL+'13'],
+['l','På hvilke dager i påsken er jakt forbudt?','Langfredag, påskeaften og første påskedag','Skjærtorsdag, langfredag og påskeaften','Fra palmesøndag til og med andre påskedag','Skjærtorsdag og andre påskedag er ikke med i forbudet.',VL+'13'],
+['l','Hvor gammel må du være for å jakte småvilt på egen hånd?','16 år','14 år','18 år','Aldersgrensen er 16 år for småvilt og 18 år for storvilt.',UF+'5'],
+['l','Hvor gammel må du være for å jakte storvilt på egen hånd?','18 år','16 år','20 år','Fra 16 til 18 år kan du drive opplæringsjakt på storvilt under tilsyn.',UF+'5 og 6'],
+['l','Hva kreves av den som har tilsyn under opplæringsjakt?','Minst 20 år og jaktet i minst tre år','Minst 18 år og jaktet i minst ett år','Minst 25 år og jaktet i minst fem år','Personen må ha jaktet og betalt jegeravgift i minst tre år.',UF+'6'],
+['l','Hvem har i utgangspunktet jaktretten på privat grunn?','Grunneieren','Kommunen','Den lokale jegerforeningen','Grunneieren har enerett til jakt og fangst. Du trenger tillatelse for å jakte der.',VL+'33'],
+['l','Hva gjelder hvis du må gå med våpen over en eiendom der du ikke har jaktrett?','Våpenet skal være uladd','Våpenet kan være ladd, men sikret','Våpenet skal være demontert i to deler','Nødvendig ferdsel er lov, men våpenet skal være uladd.',VL+'39'],
+['l','Kan du skyte over en offentlig vei under jakt?','Nei, det er forbudt','Ja, når det ikke er trafikk','Ja, når kulefanget er godt','Det er forbudt å løsne skudd på eller over offentlig vei og jernbane, uansett trafikk.',VL+'28'],
+['l','Er det lov å skyte fra en bil under jakt?','Nei','Ja, når motoren er slått av','Ja, på privat skogsvei','Det er forbudt å løsne skudd fra motorkjøretøy.',VL+'28'],
+['l','Hvor nær land er jakt fra motorfartøy forbudt?','Innenfor 2 km','Innenfor 500 m','Innenfor 5 km','Avstanden regnes også fra holmer og skjær.',VL+'29'],
+['l','Hva gjelder for hjortevilt som svømmer?','Det er forbudt å jage eller avlive det','Det kan skytes på under 50 meter','Det kan skytes når det er nær land','Unntak gjelder ved ettersøk og av hensyn til dyrevelferden.',VL+'43'],
+['l','Hvilke krav må være oppfylt for å jakte på hjort i en kommune?','Åpnet jakt og fellingstillatelse','Betalt jegeravgift er nok','Medlemskap i et lokalt jaktlag','Kommunen må ha åpnet for jakt i forskrift, og det må finnes fellingstillatelse for området.',VL+'42'],
+['l','Kan du bruke en håndholdt termisk kikkert på jakt?','Ja, når den ikke er montert på våpenet','Nei, alt termisk utstyr er forbudt','Ja, også montert på våpenet på all jakt','Termiske siktemidler er forbudt som hovedregel, men håndholdt kikkert er unntatt.','NJFF om viltressursloven, 2026'],
+['l','Når kan jegeren bruke drone?','Ved ettersøk av storvilt, etter varsling','Til å finne vilt før jakta begynner','Til å drive vilt mot postene','Drone er forbudt under jakt, men tillatt som hjelp ved ettersøk av storvilt med jakttid.',VL+'29'],
+['l','Hvor mange løse hunder kan forfølge samme dyr samtidig?','To','Én','Fire','Grensen er to, uansett hvem som eier hundene. Fuglehund under fuglejakt er unntatt.',UF+'22a'],
+['l','Hvor høy kan en drivende hund være ved jakt på hjort og rådyr?','41 cm','38 cm','52 cm','Grensen er målt som mankehøyde. Den gjelder nå også ved elgjakt med drivende hund.',UF+'22'],
+['l','Fra hvilken dato er drivende hund tillatt på rådyrjakt?','25. september','10. august','1. september','Bukkejakta starter 10. august, men drivende hund er først lov fra 25. september.',UF+'22'],
+['l','Når gjelder den ordinære båndtvangen?','1. april til 20. august','1. mai til 1. september','15. mars til 31. juli','Kommunen kan i tillegg ha egne regler om båndtvang.','Hundeloven § 6'],
+['l','Hvor ofte skal levendefeller ses til?','Hver morgen og kveld','Én gang hver uke','Annenhver dag','Elektronisk tilsyn kan erstatte fysisk tilsyn. Feller som avliver, skal ses til minst én gang i uka.',UF+'33'],
+['l','Hva skal en felle merkes med?','Jegernummer og telefonnummer til viltmyndigheten','Navn, adresse og fødselsdato','Navnet på grunneieren og kommunen','Jegernummeret har erstattet navn og adresse. For de fleste arter er telefonnummeret til den kommunale viltmyndigheten.',UF+'32'],
+['l','Hva må du ha med deg på jakt?','Dokumentasjon på betalt jegeravgift','Kursbeviset fra jegerprøvekurset','Kvitteringen for våpenet','Avgiften skal være betalt for jaktåret, og du skal kunne vise det.',VL+'16'],
+['v','Hvilket våpen er lov ved jakt på elg og hjort?','Bare rifle','Rifle og hagle med slugs','Rifle og hagle med grove hagl','Hagle er ikke tillatt på elg, hjort og villrein.',UF+'15'],
+['v','Hva er minste anslagsenergi på 100 meter for ammunisjon til hjort?','2200 joule','980 joule','1500 joule','I tillegg kreves ekspanderende kule, minst kaliber 6,5 og minste kulevekt.',UF+'16'],
+['v','Hva er minste anslagsenergi på 100 meter for ammunisjon til rådyr?','980 joule','2200 joule','500 joule','Kravet gjelder også bever, gaupe og jerv. Kula skal være ekspanderende.',UF+'16'],
+['v','Hva er minste vekt for en blyfri kule til elg?','7,8 gram','9 gram','6,5 gram','Kravet er 9 gram for kuler med mantel og blykjerne, og 7,8 gram for blyfrie kuler.',UF+'16'],
+['v','Hvilket kaliber er det minste som er lov på hjort?','6,5 mm','5,56 mm','7,62 mm','Kaliberkravet kom med de nye reglene i 2026, sammen med krav til kulevekt og energi.',UF+'16'],
+['v','Hvor mange patroner kan en halvautomatisk rifle ha ved hjortejakt?','3 i magasinet og 1 i kammeret','5 i magasinet og 1 i kammeret','2 i magasinet og 1 i kammeret','For elg, hjort og rådyr gjelder 3 + 1. For andre arter gjelder 2 + 1.',UF+'15'],
+['v','Hvor mange skudd kan en hagle ha under jakt?','To','Tre','Fem','Hagle med mer enn to skudd er ikke tillatt under jakt.',UF+'15'],
+['v','Kan du jakte hare med salongrifle i kaliber .22 LR?','Nei','Ja, på under 50 meter','Ja, med hulspisskule','.22 LR er lov på arter opp til harestørrelse, men ikke på selve haren.',UF+'15'],
+['v','Hvor er blyhagl forbudt på jakt?','I våtmark','I all skog','På all småviltjakt','Bruk blyfri ammunisjon når du jakter i våtmark.',UF+'17'],
+['v','Hva består skyteprøven for storviltjegere av?','30 treningsskudd og 5 skudd på dyrefigur','10 treningsskudd og 3 skudd på dyrefigur','50 treningsskudd og 10 skudd på dyrefigur','Alle fem skudd må sitte innenfor treffområdet, og prøven må tas med hver rifle du skal bruke.',UF+'18'],
+['v','Hvor lenge gjelder skyteprøven?','Det jaktåret den tas','Tre jaktår','Så lenge du har rifla','Prøven må bestås på nytt før storviltjakt i et nytt jaktår.',UF+'18'],
+['v','Hvordan skal registreringspliktige våpen oppbevares hjemme?','Tomme og låst i godkjent våpenskap','Ladde og låst i et vanlig skap','Tomme på et låst soverom','Våpenet skal være tømt, og også ammunisjonen skal være låst inne.','Våpenloven § 19'],
+['v','Hvor mange våpen kan en registrert jeger normalt få tillatelse til?','Åtte','Fire','Seks','Flere enn åtte komplette jaktvåpen krever dokumentert særskilt behov.','Våpenforskriften § 4-2'],
+['v','Hvordan skal våpen og ammunisjon transporteres?','Adskilt og ikke synlig','Sammen i samme veske','Synlig, slik at politiet kan kontrollere','Våpen og ammunisjon skal være sikret mot uvedkommende.','Våpenforskriften § 6-7'],
+['v','Hva gjør du med hagla før du klatrer over et gjerde?','Tar ut patronene','Setter på sikringen','Gir den ladd til kameraten','En sikring kan svikte. Våpenet skal være tomt når du passerer hindringer.','Våpensikkerhet'],
+['v','Hvordan skal du alltid behandle et våpen du får i hånden?','Som om det er ladd','Som tomt hvis eieren sier det','Som tomt når det er sikret','Kontroller selv at våpenet er tomt, og pek alltid i en trygg retning.','Våpensikkerhet'],
+['v','Hvor langt kan en riflekule gå hvis den ikke stoppes?','Flere kilometer','Omtrent 300 meter','Omtrent 800 meter','Derfor må du alltid ha et sikkert kulefang bak dyret.','Våpensikkerhet'],
+['v','Omtrent hvor langt kan hagl med 3 mm diameter gå?','300 meter','100 meter','1000 meter','Tommelfingerregelen er haglens diameter i millimeter ganger 100 meter.','Våpensikkerhet'],
+['v','Hva gjør en trang boring i hagla?','Holder haglsvermen mer samlet','Gir haglene høyere vekt','Gjør at haglene sprer seg raskere','Trangboring forsinker spredningen. Du må prøveskyte for å se hvordan hagla di virker.','Haglevåpen'],
+['v','Hvorfor bør du skyte inn rifla med samme ammunisjon som du jakter med?','Ulik ammunisjon kan ha ulikt treffpunkt','Loven krever ammunisjon fra samme eske','Løpet må være varmt av samme type krutt','Skifter du ammunisjon, må du kontrollere treffpunktet på nytt.','Forsvarlig jakt'],
+['h','Hva gjør du hvis du ikke er sikker på om du har truffet dyret?','Undersøker skuddstedet og søker etter dyret','Regner med bom hvis du ikke ser blod','Jakter videre og leter ved dagens slutt','Dyret kan være truffet uten synlig blod. Du har plikt til å forvisse deg om det.',VL+'22'],
+['h','Kan du jakte på et nytt dyr mens ettersøk pågår?','Nei','Ja, hvis en annen leter','Ja, etter den første timen','Alle krefter skal brukes på å finne det sårede dyret.',VL+'22'],
+['h','Når skal kommunen varsles om en skadeskutt hjort som ikke er funnet?','Innen utgangen av samme dag','Innen en uke','Bare hvis ettersøket avsluttes','Det gjelder hjortevilt, villsvin og muflon.',VL+'22'],
+['h','Hvor lenge skal et ettersøk av storvilt på eget vald om nødvendig fortsette?','Ut dagen etter skuddet','I to timer etter skuddet','I en uke etter skuddet','Kommunen kan ta over ledelsen eller avgjøre at ettersøket skal avsluttes.',UF+'27'],
+['h','En hjort du har såret, går inn på naboens vald. Hva gjelder?','Du kan følge den ut dagen den kom dit','Du må stoppe ved grensen til valdet','Du kan følge den i en uke','Retten opphører ved utgangen av dagen dyret kom inn. Du kan ikke skyte i andres hage eller tun.',VL+'23'],
+['h','Når må du ha tilgang til godkjent ettersøkshund?','Ved jakt på elg, hjort og rådyr','Bare ved jakt med drivende hund','Ved all jakt med rifle','Er ikke hunden med, trenger du en skriftlig avtale om tilgang.',UF+'23'],
+['h','Hvor skal du sikte på hjortevilt?','På hjerte- og lungeområdet','På hodet eller nakken','Midt på kroppen','Området er stort og gir rask død. Hode og nakke er små mål med stor fare for skadeskyting.','Forsvarlig jakt'],
+['h','Hvilken stilling gir det beste skuddet på hjortevilt?','Bredside','Rett forfra','Rett bakfra','På bredsiden er hjerte og lunger lettest å treffe. Vent til dyret snur seg.','Forsvarlig jakt'],
+['h','Hva er NJFFs anbefalte største hold på hjort som står i ro?','100 meter','200 meter','50 meter','Anbefalingen er 50 meter når hjorten går rolig. Dine egne ferdigheter kan tilsi kortere hold.','NJFFs jegerprøvekurs'],
+['h','Hva er NJFFs anbefalte største hold på elg som går rolig?','75 meter','150 meter','35 meter','Det dobles til 150 meter når elgen står i ro.','NJFFs jegerprøvekurs'],
+['h','Hvor langt bør du høyst skyte på rådyr med hagle?','20 meter','40 meter','60 meter','For småvilt er anbefalingen 30 meter.','NJFFs jegerprøvekurs'],
+['h','En kolle kommer med kalv, og du har tillatelse på begge. Hva gjør du?','Feller kalven først','Feller kolla først','Skyter når de står tett sammen','En kalv som mister moren, klarer seg dårlig. Skyt aldri mora fra kalven.','Forsvarlig jakt'],
+['h','Hvorfor skal du ikke skyte mot et dyr i en tett flokk?','Kula kan gå gjennom og skade flere','Flokken blir vanskelig å telle','Lederdyret er alltid fredet','Vent til dyret står fritt, uten andre dyr bak eller foran.','Forsvarlig jakt'],
+['h','Hva er et godt kulefang?','Jord eller bakke bak dyret','Tett skog bak dyret','Åpent vann bak dyret','Trær og vann kan gi rikosjett eller slippe kula gjennom.','Forsvarlig jakt'],
+['h','Hva tyder lyserødt, skummende blod på skuddstedet på?','Lungetreff','Vomtreff','Treff i et bein','Skummet kommer av luft fra lungene. Dyret ligger ofte ikke langt unna.','Skuddtegn'],
+['h','Hva tyder grønnbrunt innhold på skuddstedet på?','Vomtreff','Hjertetreff','Bom','Vent før du går etter dyret, og kontakt ettersøksekvipasje. Et dyr som støkkes, kan gå langt.','Skuddtegn'],
+['h','En hjort løper 100 meter etter skuddet. Hva kan det bety?','Den kan likevel være truffet i hjertet','Den er helt sikkert uskadd','Den er helt sikkert truffet i beinet','Dyr med dødelig hjerte- eller lungetreff kan løpe 100–200 meter.','Skuddtegn'],
+['a','Når er den ordinære jakttiden for hjort?','1. september til 23. desember','25. september til 23. desember','10. august til 30. november','Hjort har tidligere start enn elg. Lokale avvik kan finnes.','Jakttidsforskriften'],
+['a','Når starter jakta på voksen rådyrbukk?','10. august','25. september','1. september','For geit og kalv starter jakta 25. september.','Jakttidsforskriften'],
+['a','Når er jakttiden for villrein?','20. august til 30. september','10. september til 23. desember','1. september til 31. oktober','Villreinjakta er kort sammenlignet med jakta på annet hjortevilt.','Jakttidsforskriften'],
+['a','Når starter jakta på rype, orrfugl og storfugl?','10. september','21. august','1. oktober','Skogsfugl har jakttid til 23. desember, mens rype har lengre tid.','Jakttidsforskriften'],
+['a','Hos hvilket hjortevilt har også hunndyret vanligvis gevir?','Villrein','Rådyr','Hjort','Hos elg, hjort og rådyr er det hanndyrene som har gevir.','Artskunnskap'],
+['a','Når har rådyret brunst?','Juli og august','Oktober og november','Mars og april','Fosteret hviler gjennom høsten, og killingene fødes på våren.','Artskunnskap'],
+['a','Hva kjennetegner orrhanens stjert?','Den er lyreformet','Den er rund som en vifte','Den er lang og spiss','Tiuren har vifteformet stjert.','Artskunnskap'],
+['a','Hvordan skiller du fjellrypestegg fra lirypestegg om vinteren?','Den har svart strek fra nebb til øye','Den har brun rygg hele vinteren','Den har helt svart stjert og føtter','Begge er hvite med svart stjert, men bare fjellrypestegg har tydelig svart tøylestripe.','Artskunnskap'],
+['a','Hvilken gås har svart hals og hvit flekk på kinnet?','Kanadagås','Grågås','Kortnebbgås','Grågås er gråbrun med kraftig, lyst nebb.','Artskunnskap'],
+['a','Hvilken and er den minste av de vanlige gressendene våre?','Krikkand','Stokkand','Brunnakke','Krikkanda er liten og rask, med grønt vingespeil.','Artskunnskap'],
+['a','Hvilket rovdyr har øretuster og kort hale med svart tupp?','Gaupe','Jerv','Rødrev','Gaupejakt er kvoteregulert.','Artskunnskap'],
+['a','Hva spiser beveren?','Planter, bark og kvist','Fisk og kreps','Egg og småfugl','Beveren er en ren planteeter.','Artskunnskap'],
+['a','Hva kalles et voksent hunndyr av hjort?','Kolle','Geit','Simle','Rådyret har geit, reinen har simle, og elgen har ku.','Artskunnskap'],
+['a','Hvordan ser rådyrets akterspeil ut om vinteren?','Stort og hvitt','Svart og smalt','Brunt som resten av kroppen','Det lyse speilet er et tydelig kjennetegn når dyret springer bort.','Artskunnskap'],
+['k','Når bør et felt hjortevilt vommes ut?','Så raskt som mulig','Etter omtrent et døgn','Når kjøttet er helt kaldt','Rask utvomming gir bedre kjøling og mindre fare for bakterievekst.','Viltbehandling'],
+['k','Hvor mange døgngrader brukes ofte for mørning av storvilt?','Omtrent 40','Omtrent 10','Omtrent 120','40 døgngrader kan for eksempel være ti døgn ved 4 grader.','Viltbehandling'],
+['k','Hvilket kjøtt skal testes for trikiner før det spises?','Villsvin','Elg','Rådyr','Trikiner kan også finnes hos andre kjøtt- og altetere, som bjørn og grevling.','Viltbehandling'],
+['k','Du feller et dyr og ser tegn på sykdom. Hvem kontakter du?','Mattilsynet','Statens vegvesen','Statskog','Meld fra før kjøttet brukes. Det er særlig viktig ved mistanke om skrantesjuke.','Viltbehandling'],
+['k','Hvordan bør du nærme deg en felt elg?','Bakfra, med våpenet klart','Forfra, med våpenet tomt','Fra buksiden, så raskt du kan','Dyret kan leve og sparke. Kontroller at det er dødt før du går helt inntil.','Forsvarlig jakt'],
+['k','Hva bør du gjøre med kjøtt der vominnhold har kommet på?','Skjære bort det forurensede','Skylle det i nærmeste bekk','La det tørke og bruke det','Bekkevann kan spre bakteriene til mer av kjøttet.','Viltbehandling'],
+['h','Hvor lenge bør du minst vente før ettersøk av et vomskutt dyr?','Tre timer','Ti minutter','Ett døgn','Dyret trenger ro. Blir det støkket opp, kan det gå svært langt.','Skuddtegn'],
+['h','Hvordan reagerer et vomskutt hjortedyr ofte?','Det krummer ryggen','Det løper med senket hode','Det faller med en gang','Rask flukt med senket hode er mer typisk for treff i brystet.','Skuddtegn'],
+['h','Du finner ikke blod eller hår på skuddplassen og er usikker. Hva gjør du?','Tilkaller godkjent ettersøkshund','Regner skuddet som bom','Kommer tilbake neste helg','Hunden skal følge sporet til dere er sikre på at dyret ikke er såret.','Ettersøk'],
+['h','Hvorfor skal færrest mulig gå på skuddplassen?','Spor og tegn kan bli ødelagt','Bakken kan bli glatt av blod','Det er forbudt for andre enn skytteren','Merk stedet, og hold resten av jaktlaget unna.','Ettersøk'],
+['h','Hva er normalt lengste forsvarlige hold på rype med hagle?','30 meter','50 meter','70 meter','Mange bør holde seg til 25 meter eller mindre.','NJFFs ammunisjonsguide'],
+['h','Et rypekull letter tett foran deg. Hva gjør du?','Velger én fugl som flyr fritt','Skyter midt i kullet','Skyter to raske skudd i kullet','Skudd i en tett flokk kan skadeskyte flere fugler.','Forsvarlig jakt'],
+['a','Hvilken due er fredet i Norge?','Skogdue','Ringdue','Begge kan jaktes','Skogdua mangler det hvite feltet på hals og vinger.','Artskunnskap'],
+['a','Hvordan skiller du ei røy fra ei orrhøne?','Røya er større og rustrød på brystet','Røya er mindre og har kløftet stjert','Røya har hvitt bånd på vingen','Orrhøna er gråbrun og tett båndet, med svakt kløftet stjert.','Artskunnskap'],
+['a','Hvilken and har trekantet hode og hvit flekk ved nebbet?','Kvinand','Toppand','Krikkand','Det gjelder hannen. Toppandhannen har hengende nakketopp.','Artskunnskap'],
+['a','Hvilken art har grå kropp og svart hode, vinger og stjert?','Kråke','Ravn','Kaie','Ravnen er helt svart og større. Kaia er liten med grå nakke.','Artskunnskap'],
+['l','Hva regnes som en del av jakta etter viltressursloven?','Også ettersøk og avliving av såret vilt','Bare selve skuddet','Bare tiden du har ladd våpen','Loven regner også med letingen etter viltet før skuddet.',VL+'3'],
+['l','Hvor gjelder viltressursloven ikke?','På Svalbard og Jan Mayen','På øyer langs kysten','I nasjonalparker','Loven gjelder på fastlandet, i territorialfarvannet og i den økonomiske sonen.',VL+'2'],
+['l','Hvem eier hjortevilt som er felt ulovlig?','Kommunen','Jegeren som felte det','Grunneieren','Verdien går til det kommunale viltfondet.',VL+'51'],
+['l','Hvor lenge kan jaktretten leies ut eller skilles fra eiendommen om gangen?','Ti år','Ett år','Tjue år','Grensen hindrer at jaktretten skilles varig fra eiendommen.',VL+'35'],
+['l','Er det lov å jage vilt bort fra naboens jaktområde?','Nei, ikke med hensikt','Ja, hvis du er på egen grunn','Ja, utenom jakttiden','Det er forbudt med hensikt å jage vilt bort fra andres jaktområder.',VL+'40'],
+['l','Hva gjelder for avspilling av lokkelyder under jakt?','Det er forbudt','Det er lov på gås','Det er lov i dagslys','Elektronisk avspilling er en forbudt metode. Å lokke med egen stemme eller fløyte er noe annet.',VL+'32'],
+['l','Hvem kan kontrollere deg på jakt?','Politiet og Statens naturoppsyn','Alle medlemmer av jaktlaget','Bare grunneieren','Også godkjent lokalt jaktoppsyn kan kontrollere jegere, og du har plikt til å la deg kontrollere.',UF+'36'],
+['l','Når er fristen for å rapportere jaktutbyttet til SSB?','1. mai','31. desember','1. september','Du skal rapportere også når du ikke har felt noe. Mangler rapporten, må du betale et tilleggsgebyr.',UF+'35a'],
+['l','Du har betalt jegeravgift, men ikke felt noe. Må du rapportere?','Ja','Nei','Bare hvis du har jaktet storvilt','Statistikken trenger også opplysninger om jegere uten utbytte.',UF+'35a'],
+['l','Hvem fastsetter om det er åpnet for jakt på elg, hjort og rådyr?','Kommunen','Politiet','Jaktlaget','Kommunen fastsetter også minstearealet for fellingstillatelser.',VL+'42'],
+['l','Hvem gir fellingstillatelse for villrein?','Villreinnemnda','Kommunen','Mattilsynet','Villreinen forvaltes i områder som ofte dekker flere kommuner.',VL+'42'],
+['l','Hvor ofte må feller som avliver dyret, ses til?','Minst én gang i uka','Morgen og kveld','Minst én gang i måneden','Levendefeller skal ses til hver morgen og kveld.',UF+'33'],
+['l','Hvor ofte må rypesnarer ses til?','Minst annenhver dag','Minst én gang i uka','Minst hver tredje dag','Snarer for rype har en egen tilsynsregel.',UF+'33'],
+['l','Det går en art i fella som du ikke har lov til å fange. Hva gjør du?','Slipper den fri','Avliver den','Tar den med hjem','Bifangst skal slippes fri hvis arten ikke er tillatt i fella eller er utenfor fangsttid.',UF+'34'],
+['l','Hvem må varsles før du bruker lys under ettersøk av hjort?','Grunneier, politi og kommune','Jaktleder og alle på laget','Kommunen og Mattilsynet','Du har bevisbyrden for at skuddet var lovlig.',UF+'29a'],
+['l','Kan du bruke synlig lys når du undersøker skuddstedet rett etter skuddet?','Ja','Nei, aldri','Bare med tillatelse fra politiet','Unntaket gjelder undersøkelse av og rundt skuddstedet, men ikke ved kvotejakt på gaupe.',UF+'29a'],
+['l','Hvem skal varsles først når en gaupe er skadeskutt?','Statsforvalteren og politiet','Mattilsynet','Nærmeste jegerforening','Varselet skal gis uten opphold. Statsforvalteren avgjør hvordan ettersøket skal gjennomføres.',VL+'22'],
+['l','Kan du fôre villsvin?','Nei','Ja, om vinteren','Ja, på egen grunn','Åte er bare tillatt i forbindelse med jakt, felling og fangst, og i begrenset mengde.','Åteforskriften § 6'],
+['l','Hva kan bli følgen av et grovt brudd på viltressursloven?','Bot eller fengsel','Bare en advarsel','Bare tap av jakthunden','Ved grove overtredelser kan straffen være fengsel inntil to år.',VL+'60'],
+['v','Hva må du alltid sjekke før du lader et våpen på jakt?','At løpet er fritt for snø og skitt','At siktet er helt nytt','At kolben er varm','Noe som sperrer løpet, kan føre til at det sprenges.','Våpensikkerhet'],
+['v','Når skal du legge fingeren på avtrekkeren?','Når du skal skyte','Når du lader','Når du går på post','Hold fingeren utenfor avtrekkerbøylen til du har bestemt deg for å skyte.','Våpensikkerhet'],
+['v','Hvordan viser du andre at ei knekkhagle er tom?','Du åpner den','Du sikrer den','Du tar av reimen','Når hagla er åpen, kan alle se at det ikke ligger patroner i kammeret.','Våpensikkerhet'],
+['v','Hvordan viser du at ei rifle er tom i en pause?','Sluttstykket er i bakre stilling','Sikringen er på','Kikkerten er tatt av','Da kan alle se at kammeret er tomt. Ta også ut magasinet.','Våpensikkerhet'],
+['v','Hvilken hagle har videst løp?','Kaliber 12','Kaliber 16','Kaliber 20','Jo lavere tall, desto videre løp.','Haglevåpen'],
+['v','Hva kan skje hvis patronen er lengre enn kammeret i hagla?','Trykket kan bli farlig høyt','Haglene går saktere','Patronen tenner ikke','Hylsa får ikke plass til å åpne seg. Kortere patroner enn kammeret går bra.','Haglevåpen'],
+['v','Omtrent hvor stor diameter har hagl nummer 5?','3 mm','2 mm','5 mm','Nummer 8 er omtrent 2,25 mm, og nummer 1 er omtrent 4 mm.','Haglammunisjon'],
+['v','Hvilke hagl er størst?','Nummer 1','Nummer 5','Nummer 8','Jo lavere nummer, desto større hagl.','Haglammunisjon'],
+['v','Hva må du passe særlig på når du bruker stålhagl?','Rikosjett fra stein og fjell','At haglene smelter','At de veier mer enn bly','Stål er hardt og kan sprette. Sjekk også at hagla tåler patronene du bruker.','Haglammunisjon'],
+['v','Hvor mange skudd bør du regne med å prøveskyte før du velger haglepatron?','Flere, med ulike patroner','Ingen, alle er like','Ett er alltid nok','Tell hagl i treffområdet. Samme hagle kan gi svært ulike mønstre med ulike patroner.','Haglevåpen'],
+['v','Hvilket vilt kan du skyte med slugs i Norge?','Rådyr og villsvin','Elg og hjort','Hare og rev','På villsvin er slugs den eneste lovlige haglammunisjonen.',UF+'17'],
+['v','Hvilken type kule kreves på hjortevilt?','Ekspanderende','Helmantlet','Massiv uten deformasjon','Kula skal utvide seg og gi rask død. Trenings- og konkurranseammunisjon er forbudt på storvilt.',UF+'16'],
+['v','Hva skjer med vindavdriften når avstanden øker?','Den øker','Den blir mindre','Den er uendret','Både sterkere vind og lengre hold gir større avdrift.','Rifleskyting'],
+['v','Hva må du gjøre hvis rifla har falt i bakken?','Kontrollskyte den før videre jakt','Justere kikkerten på øyemål','Jakte videre på kortere hold','Et støt kan flytte siktet uten at det synes.','Rifleskyting'],
+['v','Når er det tryggest å bære rifla ladd?','Når du er på post og klar til jakt','Når du går i ulendt terreng','Når du sitter i bilen','Tøm våpenet ved forflytning i vanskelig terreng og før du møter andre.','Våpensikkerhet'],
+['v','Kan du la våpenet ligge igjen i bilen mens du handler?','Ja, hvis det er skjult og bilen er låst','Ja, hvis det er tomt og synlig','Nei, det er alltid forbudt','Du skal ha forsvarlig tilsyn. Våpen og ammunisjon skal være adskilt.','Våpenforskriften § 6-8'],
+['v','Hvor mange ferdigladde patroner kan en husstand normalt oppbevare?','10 000','1 000','50 000','Grensen er 15 000 hvis minst 5 000 av dem er i kaliber .22 LR eller .22 Short.','Våpenforskriften § 6-3'],
+['v','Hva er korteste lovlige totallengde på rifle og hagle?','84 cm','70 cm','100 cm','Pipa må i tillegg være minst 40 cm lang.','Våpenforskriften § 3-2'],
+['v','Du skal låne bort rifla til en jeger. Hva må du gjøre?','Kontrollere løyvet og gi skriftlig melding om lånet','Si fra til jaktlaget muntlig','Ingenting, så lenge dere er venner','Meldingen skal blant annet vise hvem som låner, hvilket våpen det er og hvor lenge.','Våpenloven § 18'],
+['v','Hvor lenge gjelder et ervervsløyve for våpen?','Ett år','Tre måneder','Fem år','Løyvet kan forlenges med inntil ett år.','Våpenforskriften § 2-7'],
+['v','Du drar av, men det sier bare klikk. Hva gjør du?','Holder løpet i trygg retning og venter før du åpner','Åpner sluttstykket med en gang og tar ut patronen','Sikrer våpenet og går videre til neste post','Skuddet kan komme forsinket. Vent, og ta så ut patronen forsiktig.','Våpensikkerhet'],
+['h','Hva er det viktigste å tenke på når du velger post?','Sikker bakgrunn og fritt skuddfelt','Kort vei til bilen og veien','God mobildekning på posten','Tenk også på vindretning, skjul og hvor de andre postene er.','Studieplanen, samling 3'],
+['h','Når kan du forlate posten under drivjakt?','Når det er avtalt','Når du fryser','Når du hører et skudd','Andre stoler på at du er der du skal være. Går du uten avtale, kan du havne i skuddfeltet.','Forsvarlig jakt'],
+['h','Du ser noe brunt bevege seg i krattet. Når kan du skyte?','Når du er helt sikker på art og bakgrunn','Når du hører greiner knekke','Når det er på kort hold','Du skal alltid se hele målet og kjenne igjen dyret før du skyter.','Forsvarlig jakt'],
+['h','Hvorfor bør du unngå skudd mot hjortevilt som ligger?','Det er vanskelig å se hvor hjerte og lunger er','Det er forbudt å skyte dem med rifle','Kula mister farten nær bakken','Vent til dyret reiser seg og viser bredsiden.','Forsvarlig jakt'],
+['h','Hva bør du merke deg i det du skyter?','Hvor dyret sto og hvordan det reagerte','Hvor tomhylsa landet','Hvor mange dyr laget har felt','Opplysningene er viktige hvis det blir ettersøk.','Ettersøk'],
+['h','Må du bruke ettersøkshund når det er snø og tydelige spor?','Ja, tilkall hund hvis dyret kan være truffet','Nei, tydelige spor i snøen er alltid nok','Bare hvis det snør så sporene forsvinner','Hunden kan stille dyret, slik at det kan avlives raskere.','Landbruksdirektoratets veileder'],
+['h','Hvem avgjør når et ettersøk av såret hjortevilt kan avsluttes?','Kommunen','Skytteren','Hundeeieren','Er treff bekreftet, fortsetter ettersøket til dyret er avlivet eller kommunen avslutter det.','Landbruksdirektoratets veileder'],
+['h','Dyret blir funnet dødt under ettersøket, men kjøttet er ødelagt. Hva skjer med kvoten?','Dyret regnes med i kvoten','Dere får et nytt dyr','Kvoten blir doblet','Først når kommunen har avsluttet ettersøket, regnes et dødt dyr som fallvilt.','Landbruksdirektoratets veileder'],
+['h','Hva kan runde beinbiter og lite blod på skuddplassen tyde på?','Treff i et bein','Treff i lungene','Treff i leveren','Slike ettersøk er ofte svært vanskelige og krever erfaren hund.','Skuddtegn'],
+['h','Hva kan biter av tenner og blodig sikkel tyde på?','Kjeveskudd','Vomskudd','Lungeskudd','Kjeveskudd er en av grunnene til at hodeskudd frarådes.','Skuddtegn'],
+['h','Hvor finner du ofte blod og hår etter skuddet?','Bak stedet der dyret sto','Rett ved posten din','Bare på venstre side','Sporene ligger ofte 10–15 meter bak skuddplassen, sett fra skytteren.','Ettersøk'],
+['h','Hvor lenge bør du vente før hund settes på et mulig lungeskutt dyr som du ikke har funnet?','Minst én time','Minst tolv timer','Ingen ventetid','Ved treff i buken er rådet minst tre timer.','Ettersøk'],
+['a','Hvilket er vårt minste hjortevilt?','Rådyr','Villrein','Dåhjort','Et voksent rådyr har en slaktevekt på omtrent 17 kilo.','Artskunnskap'],
+['a','Omtrent hvor mye veier en slaktet, voksen hjortekolle?','50 kilo','17 kilo','170 kilo','170 kilo er omtrent slaktevekten til ei voksen elgku.','Artskunnskap'],
+['a','Hvor mange kalver får ei hjortekolle vanligvis i året?','Én','To','Tre','Elgkua får vanligvis én eller to.','Artskunnskap'],
+['a','Hva er den sikreste måten å bestemme alderen på hjortevilt på?','Tennene','Antall takker','Fargen på pelsen','Geviret avhenger også av arv og beite.','Artskunnskap'],
+['a','Hvilket hjortevilt har skovlformet gevir hos mange hanndyr?','Elg','Hjort','Rådyr','Elgokser kan også ha stanggevir.','Artskunnskap'],
+['a','Hva kaller vi hunnen hos villrein?','Simle','Kolle','Geit','Hanndyret heter bukk.','Artskunnskap'],
+['a','Hva kaller vi hunnen hos rådyr?','Geit','Simle','Ku','Avkommet heter kje eller killing.','Artskunnskap'],
+['a','Når har hjorten brunst?','September og oktober','Juli og august','Januar og februar','Da høres brølene fra bukkene ofte godt.','Artskunnskap'],
+['a','Hvor finner du oftest villreinen under jakta?','I snaufjellet','I tett granskog','På innmark ved kysten','Den lever i flokk og kan trekke ned i skogen for å beite sopp.','Artskunnskap'],
+['a','Når er jakttiden for dåhjort?','25. september til 23. desember','1. september til 23. desember','10. august til 31. oktober','Dåhjorten er innført og finnes i små bestander i Østfold.','Jakttidsforskriften'],
+['a','Hvordan skiller du en skoghare fra en sørhare om vinteren?','Skogharen blir hvit','Skogharen får horn på potene','Skogharen er dobbelt så stor','Sørharen er større og blir ikke hvit.','Artskunnskap'],
+['a','Hvordan kan du skille villkanin fra hare?','Kaninen er mindre og har kortere ører','Kaninen har svarte øretupper','Kaninen har lengre bakbein','Haren har svarte øretupper. Det mangler kaninen.','Artskunnskap'],
+['a','Hva kjennetegner mårens strupe?','En gulaktig flekk','En svart ring','En rød stripe','Minken er mindre og har ofte bare en liten, hvit flekk.','Artskunnskap'],
+['a','Hvilket mårdyr ved vann er fredet?','Oter','Villmink','Begge to','Oteren er mye større enn minken og veier omtrent ti ganger mer.','Artskunnskap'],
+['a','Når kan villmink jaktes?','Hele året','Bare om vinteren','Bare fra 1. november','Villmink er en fremmed art. Husk jaktforbudet i jula og påska.','Jakttidsforskriften'],
+['a','Hva er riktig om mårhunden?','Den er en fremmed art som kan jaktes hele året','Den er et fredet mårdyr som lever i trær','Den er en norsk art som kan jaktes om høsten','Mårhunden er et hundedyr. Den går i hi store deler av vinteren.','Artskunnskap'],
+['a','Hva har rødreven ofte ytterst på halen?','En hvit tupp','En svart ring','En grå kvast','Den hvite haletuppen sees hele året.','Artskunnskap'],
+['a','Hvilke arter regnes som de fire store rovdyrene i Norge?','Bjørn, ulv, jerv og gaupe','Rev, grevling, mår og oter','Bjørn, ulv, rev og ørn','Kongeørn omtales ofte sammen med dem, men er en rovfugl.','Artskunnskap'],
+['a','Hvordan skiller du ravn fra kråke?','Ravnen er helt svart og større','Ravnen har grå rygg','Ravnen har lyst øye','Kråka har grå kropp. Ravnen har også kileformet stjert i flukt.','Artskunnskap'],
+['a','Hvilken fugl har lang stjert og er svart og hvit?','Skjære','Kaie','Ringdue','Den holder ofte til nær bebyggelse.','Artskunnskap'],
+['a','Hva skiller jerpa fra orrhøna?','Jerpa er mye mindre','Jerpa er helt svart','Jerpa lever på snaufjellet','Jerpa veier omtrent en tredel av en orrfugl og lever i tett skog.','Artskunnskap'],
+['a','Hvor lever fjellrypa vanligvis sammenlignet med lirypa?','Høyere til fjells','Lavere i skogen','På de samme stedene','Fjellrypa trives på rabber, i ur og på snaufjell.','Artskunnskap'],
+['a','Hva er typisk for gressender når de letter?','De letter rett opp fra vannet','De løper langt bortover vannet','De dykker før de letter','Dykkender må oftere løpe på vannflaten for å komme opp.','Artskunnskap'],
+['a','Hvilken av disse er en dykkand?','Kvinand','Stokkand','Krikkand','Stokkand og krikkand er gressender.','Artskunnskap'],
+['a','Hva slags nebb har fiskender som laksand og siland?','Smalt med krok','Bredt og flatt','Kort og rundt','Nebbet er laget for å holde på glatt fisk.','Artskunnskap'],
+['a','Hvilken farge har vingespeilet til krikkanda?','Grønt','Blått','Rødt','Stokkanda har blått vingespeil.','Artskunnskap'],
+['a','Hvilken ærfugl kan jaktes i noen fylker?','Bare hannen','Bare hunnen','Både hann og hunn','Det er også et tak på antall fugler per dag og sesong.','Jakttidsforskriften'],
+['a','Hvilken gås har hele ansiktet hvitt?','Hvitkinngås','Kanadagås','Grågås','Kanadagåsa har bare en hvit flekk på kinnet og haka.','Artskunnskap'],
+['a','Hva kjennetegner rugda?','Langt, rett nebb og rustbrun drakt','Kort nebb og svart hette','Krumt nebb og hvit rygg','Den holder til i fuktig skog og er godt kamuflert.','Artskunnskap'],
+['a','Hvordan flyr enkeltbekkasinen ofte når den letter?','I raske sikksakk','I rett, rolig linje','I store sirkler','Den er liten og lett å forveksle med andre, fredede vadere.','Artskunnskap'],
+['a','Når er jakttiden for rødrev?','15. juli til 15. april','1. september til 31. mars','Hele året','Husk jaktforbudet i jula og påska.','Jakttidsforskriften'],
+['a','Når er jakttiden for grevling?','21. august til 31. januar','1. april til 31. juli','1. november til 15. mars','1. november til 15. mars er jakttiden for mår og ekorn.','Jakttidsforskriften'],
+['a','Hvilket villsvin er fredet?','Sugge med unger','Alle hanner','Alle villsvin om sommeren','Ungene kan jaktes hele året.','Jakttidsforskriften'],
+['k','Hva er det første du bør gjøre når et hjortevilt er dødt og våpenet er sikret?','Merke deg sted og vomme det ut','La det ligge til neste dag','Skylle det med vann','Varmen må raskt ut av kroppen.','Viltbehandling'],
+['k','Hva må du unngå når du åpner buken?','Å stikke hull på vom og tarm','Å bruke hansker','Å snu dyret på ryggen','Innholdet er fullt av bakterier.','Viltbehandling'],
+['k','Hvorfor bør du bruke hansker når du behandler hare?','Harepest kan smitte til mennesker','Harekjøtt etser huden','Pelsen farger av','Sykdommen heter også tularemi.','Viltbehandling'],
+['k','Hvor varmt bør det være når kjøtt mørnes?','4 til 8 grader','−5 til 0 grader','12 til 18 grader','Ved høyere temperatur vokser bakteriene raskere.','Viltbehandling'],
+['k','Hvor lenge er 40 døgngrader ved 5 grader?','Åtte døgn','Fire døgn','Tjue døgn','Del døgngradene på temperaturen: 40 delt på 5 er 8.','Viltbehandling'],
+['k','Hva skjer med mørningen når kjøttet fryses?','Den stopper','Den går raskere','Den er uendret','La kjøttet bli ferdig mørnet før du fryser det.','Viltbehandling'],
+['k','Hvorfor skal du ikke pakke varmt kjøtt i tett plast?','Varme og fukt gir bakterievekst','Plasten smelter','Kjøttet tørker for fort','Bruk en luftig viltpose som også holder fluer unna.','Viltbehandling'],
+['k','Hvordan bør kjøttet fraktes hjem?','Kjølig, rent og luftig','I lukket plastsekk','Ved siden av drivstoffkanna','Eksos, drivstoff og skitt gir smak og smitte.','Viltbehandling'],
+['k','Hvilket tegn kan tyde på at et dyr har vært sykt?','Byller i kroppen','Fett rundt nyrene','Klar farge på kjøttet','Avmagring og uvanlig lukt er også varseltegn.','Viltbehandling'],
+['k','Hva heter dødelig hjernesykdom hos hjortevilt?','Skrantesjuke','Harepest','Reveskabb','Meld fra til Mattilsynet hvis et hjortevilt oppfører seg unormalt.','Viltbehandling'],
+['k','Hvordan dreper du trikiner i kjøtt som er smittet?','God gjennomsteking','Kort saltlake','Lufttørking i et døgn','Kjøtt av villsvin og bjørn skal likevel testes først. Frysing er ikke en sikker metode for alle arter.','Viltbehandling'],
+['k','Hvorfor bør du undersøke de indre organene?','De kan vise tegn på sykdom','De viser alderen nøyaktig','De må selges først','Se blant annet på lunger, lever, milt og nyrer.','Viltbehandling'],
+['k','Et dyr er truffet i vomma. Hva er viktigst når kjøttet skal tas vare på?','Vomme ut raskt og skjære bort det tilsølte','Henge det lenger enn vanlig','Dynke det i saltvann','Rask behandling redder mer av kjøttet.','Viltbehandling'],
+['k','Hva bør du gjøre med blodskadet kjøtt rundt skuddhullet?','Skjære det bort','Mørne det ekstra lenge','Fryse det med en gang','Blodsprengt kjøtt blir fort dårlig.','Viltbehandling'],
+['j','Hva er postjakt?','Du venter på en fast plass','Du går og leter etter viltet','Du lokker med mat i felle','Viltet kommer på trekk eller blir drevet mot deg.','Jaktformer'],
+['j','Hva er viktigst når du smyger deg inn på et dyr?','Å gå mot vinden','Å gå med vinden','Å gå så fort som mulig','Hjortevilt har svært god luktesans.','Jaktformer'],
+['j','Hva må være avtalt før drivjakt?','Skuddsektorer og hvem som er hvor','Hvem som skal få geviret','Hvem som har dyrest rifle','Alle må vite hvor drivere og poster befinner seg.','Jaktformer'],
+['j','Hva gjør en stående fuglehund når den finner fugl?','Den stivner og peker','Den bjeffer under et tre','Den jager fuglen over lang avstand','Jegeren går fram, og hunden reiser fuglen på kommando.','Jakthunder'],
+['j','Hvilken hund er en stående fuglehund?','Engelsk setter','Beagle','Norsk elghund','Pointer og vorsteh hører til i samme gruppe.','Jakthunder'],
+['j','Hvilken hund brukes som drivende hund på rådyr?','Dachs','Gordonsetter','Labrador','Drever, beagle og basset er også kortbeinte drivere.','Jakthunder'],
+['j','Hva gjør en løshund på elgjakt?','Finner elgen og stiller den med los','Henter felte ryper','Drar slaktet ut av skogen','Jegeren smyger seg inn mens hunden holder elgen i ro.','Jakthunder'],
+['j','Hva er spesielt med jakt med bandhund?','Hunden følger sporet i line sammen med jegeren','Hunden jakter fritt langt unna','Hunden sitter på post','Metoden brukes blant annet på elg.','Jakthunder'],
+['j','Hva gjør en skjellende fuglehund?','Finner skogsfugl i tre og gjør på den','Henter skutte ender opp av vannet','Står stille foran ryper i fjellet','Fuglen følger med på hunden mens jegeren nærmer seg.','Jakthunder'],
+['j','Hva brukes en apporterende hund til?','Å hente felt småvilt','Å drive elg mot poster','Å følge spor i line','Den er særlig nyttig ved andejakt, der fuglen kan falle i vannet.','Jakthunder'],
+['j','Hva er støkkjakt?','Du går opp viltet og skyter når det letter','Du sitter i et tårn og venter','Du bruker feller','Jaktformen krever rask vurdering av art, avstand og bakgrunn.','Jaktformer'],
+['j','Hvilken klesfarge er best for at andre jegere skal se deg?','Oransje','Brun','Mørkegrønn','Hjortevilt oppfatter oransje mye svakere enn mennesker gjør.','Jaktsikkerhet'],
+['j','Du møter en turgåer på jakt. Hva gjør du?','Tømmer våpenet og hilser','Ber turgåeren gå hjem','Holder våpenet ladd og klart','Allemannsretten gjelder også i jakta. Vis hensyn og vis at våpenet er tomt.','Jaktetikk'],
+['j','Når skal jakthunden læres opp i terrenget til en grunneier?','Etter samtykke fra grunneieren','Når som helst på dagen','Bare om natten','Trening og dressur av jakthund krever samtykke.','Hundeloven § 8']
+].map((a,i)=>({id:i,c:a[0],q:a[1],o:a.slice(2,5),e:a[5],s:a[6]}));
+
+/* ---------- Tegning av dyr. Lokale mål: skulderhøyde 100, bein i y=0, snute mot høyre ---------- */
+const P=s=>new Path2D(s);
+const fl2=(c,col,d)=>{c.fillStyle=col;c.fill(P(d))},eli=(c,x,y,a,b,col,r=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,r,0,7);c.fill()};
+const DEER=P('M-63,-90C-60,-95 -54,-98 -46,-97C-34,-95 -10,-95 4,-99C12,-102 20,-102 26,-105C38,-112 42,-128 50,-139C54,-145 62,-146 68,-142C76,-138 86,-131 94,-126C98,-123 98,-118 93,-116C87,-114 80,-115 74,-117C68,-118 65,-116 63,-111C60,-98 57,-86 51,-73C48,-64 42,-57 33,-55C20,-52 4,-51 -10,-53C-20,-55 -28,-59 -34,-60C-44,-52 -58,-54 -64,-66C-68,-76 -67,-84 -63,-90Z');
+const MOOSE=P('M-60,-86C-56,-93 -46,-95 -36,-94C-20,-93 -8,-97 4,-105C14,-112 26,-112 36,-112C46,-114 54,-122 64,-126C72,-128 78,-125 84,-119C92,-111 100,-102 106,-94C111,-87 110,-80 103,-78C96,-77 90,-80 85,-85C80,-90 75,-94 69,-96C62,-90 57,-76 48,-63C38,-51 14,-49 -10,-52C-20,-53 -26,-57 -31,-58C-42,-50 -56,-52 -61,-65C-65,-74 -64,-81 -60,-86Z');
+/* t: rygg, c: side, l: buk, d: skygge, n: hals, f: bein, r: speil */
+const SP={
+ hjort:{n:'Hjort',h:1.25,b:DEER,t:'#6e4327',c:'#97603a',l:'#b58a62',d:'#4e2f1c',k:'#75543d',f:'#6a4a36',r:'#dcc6a0',v:[18,-74,17,15]},
+ elg:{n:'Elg',h:1.9,b:MOOSE,t:'#2c211a',c:'#4b3a2d',l:'#5d4a3a',d:'#1d1510',k:'#43342a',f:'#a5988a',r:'#6b5645',v:[16,-75,17,16]},
+ radyr:{n:'Rådyr',h:.75,b:DEER,t:'#7b5232',c:'#a3713f',l:'#c39c6e',d:'#583a22',k:'#8f6a48',f:'#8a6140',r:'#f6eedd',v:[18,-74,17,15]},
+ rein:{n:'Villrein',h:1.1,b:DEER,t:'#4d433b',c:'#74685d',l:'#8d8175',d:'#362e28',k:'#d9d0c1',f:'#4a4038',r:'#f0ebe0',v:[18,-74,17,15]}
+};
+/* Pels: korte strøk som følger kroppen, bygget én gang per art */
+const PELS={};
+function pels(k){if(PELS[k])return PELS[k];const r=rng(k.length*7+3),m=new Path2D(),l=new Path2D();for(let i=0;i<620;i++){const x=-68+r()*170,y=-146+r()*98,hals=x>30,a=hals?1.95+(x-30)*.004+r()*.3:2.75+(y+75)*.006+r()*.35,s=(hals?3.2:4.2)+r()*3,p=i%2?m:l;p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*s*.5,y+Math.sin(a)*s*.5+.6,x+Math.cos(a)*s,y+Math.sin(a)*s)}return PELS[k]=[m,l]}
+const gl=(c,x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,f])=>g.addColorStop(o,f));return g};
+const gr2=(c,x,y,r,st)=>{const g=c.createRadialGradient(x,y,0,x,y,r);st.forEach(([o,f])=>g.addColorStop(o,f));return g};
+/* Lem med ledd: punkter [x, y, halv bredde] */
+function lem(c,p,fill){const L=[],R=[];p.forEach(([x,y,w],i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1;L.push([x-dy/n*w,y+dx/n*w]);R.unshift([x+dy/n*w,y-dx/n*w])});const q=[...L,...R];c.beginPath();c.moveTo((q[0][0]+q.at(-1)[0])/2,(q[0][1]+q.at(-1)[1])/2);for(let i=0;i<q.length;i++){const n=q[(i+1)%q.length];c.quadraticCurveTo(q[i][0],q[i][1],(q[i][0]+n[0])/2,(q[i][1]+n[1])/2)}c.closePath();c.fillStyle=fill;c.fill()}
+function klov(c,x,y,a=0){c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#17110d';c.beginPath();c.moveTo(-2.6,-4.6);c.lineTo(2.4,-4.6);c.quadraticCurveTo(5.4,-2,6.4,.4);c.lineTo(-2.4,.4);c.closePath();c.fill();c.strokeStyle='#40342b';c.lineWidth=.6;c.beginPath();c.moveTo(1,-4);c.lineTo(3.2,.2);c.stroke();c.restore()}
+function forbein(c,x,ph,g,m){const s=m?Math.sin(ph)*13:0,u=m?Math.max(0,Math.cos(ph))*7:0,fx=x+s,fy=-u;lem(c,[[x-1,-70,8.5],[x-.5,-58,6.6],[x+s*.42+u*.5,-36,3.3],[x+s*.46+u*.5,-31,3.5],[x+s*.75,-17+fy*.6,2.1],[fx-.6,-7+fy,2.7],[fx+.4,-3.5+fy,2.3]],g);klov(c,fx,fy,u*.05)}
+function bakbein(c,x,ph,g,m){const s=m?Math.sin(ph)*13:0,u=m?Math.max(0,Math.cos(ph))*7:0,fx=x+s,fy=-u;lem(c,[[x+2,-74,13],[x+4+s*.15,-60,10.5],[x+1+s*.3,-48,6],[x-7+s*.55,-36+fy*.4,3.6],[x-6.5+s*.6,-31+fy*.4,3.2],[x-3+s*.85,-17+fy*.8,2.3],[fx-1,-7+fy,2.8],[fx,-3.5+fy,2.3]],g);klov(c,fx,fy,u*.05)}
+function stroke(c,col,w,d){c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke(P(d))}
+function horn(c,p,w,col){lem(c,p.map(([x,y],i)=>[x,y,w*(1-i/p.length*.78)]),col)}
+function antler(c,k,bak){
+ const A=bak?'#4d3d2b':k=='elg'?'#a88b62':'#7d6446',B=bak?'#5b4a36':k=='elg'?'#cbb087':'#a8906d',g=gl(c,40,-140,60,-210,[[0,A],[1,B]]);
+ if(k=='radyr'){horn(c,[[57,-143],[56,-151],[57,-160],[60,-168]],2.3,g);horn(c,[[56.5,-152],[60,-156],[64,-161]],1.5,g);horn(c,[[57,-159],[54,-163],[51,-168]],1.4,g);return}
+ if(k=='elg'){horn(c,[[64,-124],[56,-129],[46,-133]],3,g);c.fillStyle=g;c.fill(P('M52,-130C42,-129 32,-133 24,-142C18,-150 17,-156 22,-155C25,-154 28,-150 32,-148C29,-156 28,-164 32,-164C35,-163 37,-157 41,-153C40,-161 41,-170 45,-169C48,-168 48,-160 51,-155C52,-162 55,-168 58,-166C61,-163 58,-155 59,-150C63,-153 67,-155 68,-152C68,-146 63,-136 52,-130Z'));c.strokeStyle='#00000026';c.lineWidth=1;c.stroke(P('M50,-133C44,-139 38,-143 33,-146M51,-134C47,-142 44,-148 42,-152M53,-134C53,-142 52,-149 52,-153'));return}
+ if(k=='rein'){horn(c,[[57,-143],[46,-152],[39,-168],[40,-184],[48,-199],[60,-207]],2.6,g);horn(c,[[58,-144],[68,-151],[78,-154],[88,-160]],2,g);for(const p of[[[78,-154],[84,-152],[90,-150]],[[82,-156],[85,-162],[86,-168]],[[39,-170],[32,-174],[27,-181]],[[43,-190],[36,-195],[33,-203]],[[52,-202],[53,-209],[52,-216]]])horn(c,p,1.6,g);return}
+ horn(c,[[57,-143],[48,-154],[41,-168],[39,-184],[43,-200]],3.1,g);for(const p of[[[55,-146],[63,-152],[72,-156],[79,-164]],[[50,-152],[58,-160],[66,-164],[71,-172]],[[41,-169],[50,-175],[57,-178],[62,-187]],[[42,-196],[37,-204],[35,-213]],[[42.5,-198],[46,-206],[46,-216]],[[43,-198],[51,-203],[56,-211]]])horn(c,p,1.9,g);
+}
+function drawSide(c,k,o){
+ const s=SP[k],ph=o.walk||0,mv=o.moving,E=k=='elg',LB=k=='hjort'||k=='radyr';
+ const fj=gl(c,0,-70,0,0,E?[[0,s.d],[.5,'#5d4f43'],[1,'#7d7167']]:[[0,s.d],[1,s.d]]),fn=gl(c,0,-72,0,0,E?[[0,s.c],[.42,'#7d6c5c'],[.62,s.f],[1,'#8f8375']]:[[0,s.c],[.4,s.f],[1,s.d]]);
+ c.save();if(o.swim){c.beginPath();c.rect(-80,-240,220,162);c.clip()}if(o.ligg){c.beginPath();c.rect(-90,-240,230,194);c.clip()}
+ bakbein(c,-41,mv?ph+2:0,fj,mv);forbein(c,36,mv?ph+4.2:0,fj,mv);
+ if(o.male){c.save();c.translate(5,1.5);antler(c,k,1);c.restore()}
+ fl2(c,s.d,E?'M66,-120C62,-131 56,-138 51,-138C50,-129 56,-119 64,-115Z':'M60,-140C55,-148 49,-153 45,-152C46,-145 52,-137 58,-134Z');
+ c.fillStyle=gl(c,0,E?-116:-104,0,-50,[[0,s.t],[.32,s.c],[.72,s.c],[1,s.l]]);c.fill(s.b);
+ c.save();c.clip(s.b);
+ if(k!='elg'){c.fillStyle=gl(c,26,-92,66,-124,[[0,s.k+'00'],[.45,s.k],[.78,s.k],[1,s.k+'00']]);c.fillRect(10,-150,100,100)}
+ if(k=='rein'){eli(c,46,-66,15,16,'#ece6da');c.fillStyle=gl(c,62,-130,96,-120,[[0,'#6a5e54'],[1,'#3b332d']]);c.fill(P('M58,-150L110,-150L110,-108L70,-112L62,-122Z'))}
+ c.fillStyle=gr2(c,-46,-74,30,[[0,s.l+'66'],[.65,s.c+'00'],[.9,s.d+'3c'],[1,s.d+'00']]);c.fillRect(-80,-110,70,70);
+ c.fillStyle=gr2(c,30,-78,30,[[0,s.l+'70'],[.6,s.c+'00'],[.86,s.d+'44'],[1,s.d+'00']]);c.fillRect(-4,-112,66,70);
+ c.fillStyle=gl(c,0,-66,0,-49,[[0,s.d+'00'],[1,s.d+'b0']]);c.fillRect(-70,-68,130,24);
+ c.fillStyle=gr2(c,60,-104,20,[[0,s.d+'80'],[1,s.d+'00']]);c.fillRect(36,-128,48,48);
+ const[m,l]=pels(k);c.lineWidth=.75;c.strokeStyle=s.d+'88';c.stroke(m);c.strokeStyle=(k=='elg'?'#8a7460':'#e9cfa6')+'55';c.stroke(l);
+ c.strokeStyle='#fff3d655';c.lineWidth=3;c.stroke(s.b);
+ if(!E){c.fillStyle=s.r;c.beginPath();c.ellipse(-67,-79,LB&&k=='radyr'?13:11,15,.12,0,7);c.fill();c.strokeStyle=s.d+'aa';c.lineWidth=1.6;c.beginPath();c.ellipse(-67,-79,LB&&k=='radyr'?13:11,15,.12,0,7);c.stroke()}
+ if(E){c.fillStyle=gl(c,80,-110,108,-84,[[0,'#6b574700'],[1,'#7b6656']]);c.fillRect(74,-124,40,50)}else{c.fillStyle=gl(c,78,-132,98,-120,[[0,s.l+'00'],[1,s.l+'aa']]);c.fillRect(74,-138,26,26);eli(c,86,-116,8,3,'#efe3cf90')}
+ c.restore();
+ bakbein(c,-50,mv?ph:0,fn,mv);forbein(c,28,mv?ph+3.1:0,fn,mv);
+ c.save();c.clip(P('M-66,-78L-66,-46L40,-46L40,-78Z'));c.lineWidth=.7;c.strokeStyle=s.d+'55';c.beginPath();for(let i=0;i<16;i++){const x=(i<9?-58+i*2.1:21+(i-9)*2),y=-72+(i*5%17);c.moveTo(x,y);c.lineTo(x-1.4,y+6)}c.stroke();c.restore();
+ if(E&&o.male)fl2(c,'#2c211a','M72,-95C70,-85 72,-77 77,-72C81,-78 83,-86 82,-92Z');
+ if(k=='hjort'&&o.male){c.strokeStyle='#4e3a2ab0';c.lineWidth=1.3;c.beginPath();for(let i=0;i<22;i++){const t=i/21,x=62-t*14,y=-113+t*42;c.moveTo(x,y);c.quadraticCurveTo(x+2,y+5,x-1+i%3,y+9+i%4)}c.stroke()}
+ if(k=='rein'){c.strokeStyle='#f6f1e6';c.lineWidth=1.4;c.beginPath();for(let i=0;i<20;i++){const t=i/19,x=63-t*15,y=-112+t*42;c.moveTo(x,y);c.quadraticCurveTo(x+1,y+6,x-2+i%3,y+11+i%4)}c.stroke()}
+ if(E){fl2(c,s.t,'M61,-122C54,-130 46,-136 40,-134C40,-126 49,-117 60,-115Z');fl2(c,'#8a7563','M58,-121C52,-127 46,-131 43,-130C44,-125 51,-119 58,-117Z')}else{fl2(c,s.t,'M56,-139C48,-146 39,-149 34,-146C36,-139 46,-132 56,-132Z');fl2(c,k=='rein'?'#cfc4b4':'#cbb090','M53,-138C47,-142 41,-145 38,-144C40,-139 47,-135 54,-134Z')}
+ if(k=='hjort'||k=='rein'){c.fillStyle=k=='rein'?'#f6f2ea':'#8a5c38';c.beginPath();c.ellipse(-66.5,-82,3,8.5,.25,0,7);c.fill()}
+ const[ex,ey]=E?[77,-112]:[70,-133];eli(c,ex,ey,3.1,2.4,'#00000055',.5);eli(c,ex,ey,2.3,2,'#120c08');eli(c,ex+.7,ey-.7,.6,.6,'#fff');
+ if(E){eli(c,103.5,-90,2.6,3.6,'#120c08',-.5);c.strokeStyle='#1d1510';c.lineWidth=1.1;c.stroke(P('M104,-79C98,-81 93,-84 89,-88'))}else{fl2(c,'#17100c','M92,-127C97,-125 99,-121 97,-117.5C94,-117 91,-120 90,-124Z');c.strokeStyle='#3a271a';c.lineWidth=.9;c.stroke(P('M93,-116.5C87,-117 82,-118 78,-120'))}
+ if(o.male)antler(c,k);
+ c.restore();
+}
+function drawEnd(c,k,rear,male){
+ const s=SP[k],E=k=='elg',fn=gl(c,0,-66,0,0,E?[[0,s.c],[.5,s.f],[1,'#8f8375']]:[[0,s.c],[.5,s.f],[1,s.d]]);
+ const hn=()=>{if(male)for(const m of[-1,1]){c.save();c.scale(m,1);if(rear)c.translate(0,8);
+  if(E){fl2(c,'#b89a6c','M7,-139C15,-138 20,-141 24,-147C21,-154 21,-161 24,-160C27,-158 29,-154 31,-152C32,-160 34,-168 37,-167C40,-165 39,-157 41,-153C46,-158 51,-162 53,-159C54,-154 50,-146 45,-140C36,-131 22,-129 7,-134Z')}
+  else if(k=='radyr'){horn(c,[[5,-142],[6,-152],[8,-166]],2.1,'#8a7150');horn(c,[[6.5,-154],[10,-157],[14,-162]],1.4,'#8a7150')}
+  else{const g=gl(c,0,-140,0,-212,[[0,'#6f583d'],[1,'#a8906d']]);horn(c,[[5,-141],[17,-150],[25,-164],[27,-182],[22,-200]],2.8,g);for(const p of[[[12,-147],[14,-154],[18,-163]],[[26,-168],[33,-172],[40,-179]],[[23,-198],[17,-204],[13,-212]],[[22,-199],[26,-206],[31,-213]]])horn(c,p,1.7,g)}c.restore()}};
+ const hode=()=>{for(const m of[-1,1]){c.save();c.translate(m*9,-137);c.scale(m,1);c.rotate(-.42);eli(c,10,0,11,4.8,s.t);eli(c,10,.6,8,2.8,E?'#8a7563':'#cbb090');c.restore()}
+  c.beginPath();c.moveTo(-10,-140);c.quadraticCurveTo(0,-149,10,-140);c.bezierCurveTo(11,-130,E?9:6,-120,E?9:5.5,-112);c.quadraticCurveTo(0,-105,E?-9:-5.5,-112);c.bezierCurveTo(E?-9:-6,-120,-11,-130,-10,-140);c.fillStyle=gl(c,-10,0,10,0,[[0,s.d],[.35,k=='rein'?'#6a5e54':s.c],[.65,k=='rein'?'#6a5e54':s.c],[1,s.d]]);c.fill();
+  if(!rear){for(const m of[-1,1]){eli(c,m*7,-131,2,2.3,'#120c08');eli(c,m*7+.6,-131.8,.5,.5,'#fff')}eli(c,0,-111,E?5.5:4.2,3,'#17100c')}};
+ for(const x of[-13,13]){const q=x/13;lem(c,[[x,-64,8],[x+q*.6,-48,5],[x,-34,3.3],[x-q*.4,-18,2.2],[x,-7,2.9],[x,-3,2.6]],fn);c.fillStyle='#17110d';c.fill(P(`M${x-3.4},-4L${x+3.4},-4L${x+4},.4L${x-4},.4Z`))}
+ if(rear){c.fillStyle=gl(c,-14,0,14,0,[[0,s.d],[.5,k=='rein'?s.k:s.c],[1,s.d]]);c.fill(P('M-8,-128C-9,-114 -13,-106 -17,-96L17,-96C13,-106 9,-114 8,-128Z'));hn();hode()}
+ const B=rear?P('M0,-107C-16,-107 -25,-95 -24,-76C-23,-54 -12,-46 0,-46C12,-46 23,-54 24,-76C25,-95 16,-107 0,-107Z'):P('M-9,-132C-13,-106 -24,-100 -24,-76C-23,-54 -11,-44 0,-44C11,-44 23,-54 24,-76C24,-100 13,-106 9,-132Z');
+ c.fillStyle=gl(c,-25,0,25,0,[[0,s.d],[.3,s.c],[.6,s.c],[1,s.d]]);c.fill(B);c.save();c.clip(B);
+ if(!rear&&k!='elg'){c.fillStyle=gl(c,0,-132,0,-60,[[0,s.k],[.6,s.k+'cc'],[1,s.k+'00']]);c.fillRect(-26,-134,52,80)}
+ c.strokeStyle=s.d+'88';c.lineWidth=.8;c.beginPath();const r=rng(5);for(let i=0;i<150;i++){const x=-24+r()*48,y=-130+r()*84;c.moveTo(x,y);c.lineTo(x+x*.04,y+4+r()*3)}c.stroke();c.fillStyle=gl(c,0,-64,0,-44,[[0,s.d+'00'],[1,s.d+'cc']]);c.fillRect(-26,-66,52,24);c.restore();
+ if(rear){if(!E){eli(c,0,-76,k=='radyr'?15:14,18,s.r)}eli(c,0,-85,3,8.5,E?s.d:k=='rein'?'#f6f2ea':'#8a5c38');c.strokeStyle=s.d+'aa';c.lineWidth=1.4;c.beginPath();c.moveTo(0,-74);c.lineTo(0,-46);c.stroke()}
+ else{hn();hode()}
+}
+
+/* ---------- Landskap, 1000 x 560 ---------- */
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function spruce(c,x,y,h,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-h);for(let i=1;i<=5;i++){const w=h*.05*i+h*.03,yy=y-h+h*.19*i;c.lineTo(x+w,yy);c.lineTo(x+w*.5,yy-h*.03)}c.lineTo(x+h*.03,y-h*.06);c.lineTo(x+h*.03,y);c.lineTo(x-h*.03,y);c.lineTo(x-h*.03,y-h*.06);for(let i=5;i>=1;i--){const w=h*.05*i+h*.03,yy=y-h+h*.19*i;c.lineTo(x-w*.5,yy-h*.03);c.lineTo(x-w,yy)}c.fill()}
+function birch(c,x,y,h,col){c.strokeStyle='#d9d4c6';c.lineWidth=h*.035;c.beginPath();c.moveTo(x,y);c.lineTo(x+h*.03,y-h*.8);c.stroke();c.fillStyle=col;for(const[a,b,r]of[[0,.75,.2],[-.13,.6,.15],[.15,.6,.16],[.03,.92,.13]]){c.beginPath();c.arc(x+a*h,y-b*h,r*h,0,7);c.fill()}}
+function hill(c,y,amp,f,ph,col){c.fillStyle=col;c.beginPath();c.moveTo(0,560);for(let x=0;x<=1000;x+=10)c.lineTo(x,y+Math.sin(x*f+ph)*amp+Math.sin(x*f*2.7+ph*2)*amp*.35);c.lineTo(1000,560);c.fill()}
+const hy=(x,y,amp,f,ph)=>y+Math.sin(x*f+ph)*amp+Math.sin(x*f*2.7+ph*2)*amp*.35;
+function land(type,seed=5){
+ const cv=document.createElement('canvas');cv.width=2000;cv.height=1120;const c=cv.getContext('2d');c.scale(2,2);const r=rng(seed);
+ const sn=type=='sno',g=c.createLinearGradient(0,0,0,400);
+ g.addColorStop(0,sn?'#9fb9c9':type=='rygg'?'#e9b184':'#a9c6c8');g.addColorStop(1,sn?'#e8eef0':type=='rygg'?'#fbe6c4':'#eef0dd');c.fillStyle=g;c.fillRect(0,0,1000,560);
+ const grass=(y0,col,n=700)=>{c.strokeStyle=col;c.lineWidth=.9;c.beginPath();for(let i=0;i<n;i++){const x=r()*1000,y=y0+r()*(560-y0),h=2+(y-y0)*.05+r()*3;c.moveTo(x,y);c.lineTo(x+r()*3-1.5,y-h)}c.stroke()};
+ if(type=='rygg'){
+  hill(c,440,14,.008,2,'#c9a88b');hill(c,470,12,.011,4,'#8d8468');
+  c.fillStyle='#4e5a34';c.beginPath();c.moveTo(0,560);c.lineTo(0,430);c.bezierCurveTo(250,372,380,360,500,360);c.bezierCurveTo(640,360,800,380,1000,440);c.lineTo(1000,560);c.fill();
+  c.strokeStyle='#6f7a45';c.lineWidth=1;c.beginPath();for(let i=0;i<600;i++){const x=r()*1000,y=400+Math.abs(x-500)*.13+r()*150;c.moveTo(x,y);c.lineTo(x+1,y-6)}c.stroke();return cv}
+ hill(c,sn?170:150,30,.007,1,sn?'#c3d1d8':'#8fb0ab');
+ if(type=='fjell'){hill(c,170,34,.0062,3,'#8d9a80');hill(c,235,20,.009,.5,'#97905f');hill(c,300,10,.008,2,'#a58645');
+  for(let i=0;i<90;i++){const x=r()*1000,y=250+r()*300,s=2+(y-240)*.045*r();c.fillStyle=r()<.5?'#8b8b83':'#a3a297';c.beginPath();c.ellipse(x,y,s*1.7,s,0,0,7);c.fill()}
+  grass(270,'#c4a253',1100);return cv}
+ hill(c,200,26,.0066,4,sn?'#8ea3a0':'#51796b');
+ for(let i=0;i<150;i++){const x=r()*1000,y=hy(x,215,26,.0066,4)+r()*45;spruce(c,x,y,26+r()*20,sn?'#6d8683':'#416a5c')}
+ hill(c,262,16,.008,1.4,sn?'#7a8f8a':'#33584a');
+ for(let i=0;i<115;i++){const x=r()*1000,y=268+r()*52;spruce(c,x,y,44+r()*34,sn?'#48625c':r()<.5?'#264739':'#2d5243')}
+ if(!sn)for(let i=0;i<15;i++)birch(c,i*70+r()*40,316+r()*8,36+r()*18,['#d9a03a','#c77f2e','#b8a441'][r()*3|0]);
+ if(type=='vann'){const w=c.createLinearGradient(0,318,0,560);w.addColorStop(0,'#6d949a');w.addColorStop(1,'#2d5660');c.fillStyle=w;c.fillRect(0,318,1000,242);c.strokeStyle='#a9c6c8';c.globalAlpha=.5;c.lineWidth=1;c.beginPath();for(let i=0;i<160;i++){const x=r()*1000,y=324+r()*230;c.moveTo(x,y);c.lineTo(x+8+r()*34,y)}c.stroke();return cv}
+ hill(c,322,4,.01,0,sn?'#e9eff0':'#7d8d47');
+ if(!sn){const m=c.createLinearGradient(0,320,0,560);m.addColorStop(0,'#8a9850');m.addColorStop(1,'#4d6334');c.fillStyle=m;c.fillRect(0,330,1000,230);grass(330,'#a9b264',1200)}
+ else{c.strokeStyle='#bccdd3';c.lineWidth=1.4;c.beginPath();for(let i=0;i<70;i++){const x=r()*1000,y=335+r()*220;c.moveTo(x,y);c.quadraticCurveTo(x+20,y-4,x+44,y)}c.stroke()}
+ if(type=='gard'){c.fillStyle='#8f2f24';c.fillRect(505,272,120,62);c.fillStyle='#3b3a3a';c.beginPath();c.moveTo(495,274);c.lineTo(525,236);c.lineTo(606,236);c.lineTo(635,274);c.fill();c.fillStyle='#f3efe2';for(const x of[518,552,586]){c.fillRect(x,288,20,22);c.fillStyle='#ffd98a';c.fillRect(x+2,290,16,18);c.fillStyle='#f3efe2';c.fillRect(x+9,290,2,18)}c.fillRect(640,300,60,34);c.fillStyle='#4a4a48';c.beginPath();c.moveTo(634,302);c.lineTo(670,280);c.lineTo(706,302);c.fill()}
+ if(type=='vei'){c.fillStyle='#63676a';c.beginPath();c.moveTo(0,392);c.lineTo(1000,384);c.lineTo(1000,424);c.lineTo(0,436);c.fill();c.strokeStyle='#eee';c.lineWidth=1.6;c.beginPath();c.moveTo(0,396);c.lineTo(1000,388);c.moveTo(0,431);c.lineTo(1000,420);c.stroke();c.setLineDash([26,20]);c.strokeStyle='#f0c33c';c.beginPath();c.moveTo(0,413);c.lineTo(1000,403);c.stroke();c.setLineDash([]);
+  c.fillStyle='#d8dadb';for(let x=40;x<1000;x+=130){c.fillRect(x,366,4,24);c.fillStyle='#222';c.fillRect(x,369,4,5);c.fillStyle='#d8dadb'}}
+ return cv}
+function person(c,x,y,h,ph,col='#d8342b'){const s=h/100;c.save();c.translate(x,y);c.scale(s,s);const a=Math.sin(ph)*9;c.lineCap='round';c.strokeStyle='#22303c';c.lineWidth=11;c.beginPath();c.moveTo(0,-46);c.lineTo(a,-4);c.moveTo(0,-46);c.lineTo(-a,-4);c.stroke();c.fillStyle='#2b6cb0';c.fillRect(-22,-84,14,30);c.fillStyle=col;c.beginPath();c.roundRect(-12,-86,24,42,8);c.fill();c.fillStyle='#e8b894';c.beginPath();c.arc(1,-94,8,0,7);c.fill();c.fillStyle='#f5d547';c.beginPath();c.arc(1,-97,8.5,Math.PI,7);c.fill();c.restore()}
+
+/* ---------- Scener. e(t) gir dyrene; ok(t) gir null når skudd er forsvarlig, ellers grunnen. ---------- */
+const E=(k,x,o={})=>({k,x,y:o.y||362,pose:'side',sx:1,...o});
+const ease=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const FRONT='Dyret sto ikke med bredsiden til. Forfra og bakfra er treffområdet lite, og faren for vomskudd og skadeskyting stor.';
+const turn=(t,a)=>t<a?{pose:'front'}:{pose:'side',sx:.35+.65*ease(t,a,a+.8)};
+const SC=[
+{t:'Hjort på innmark',k:'hjort',bg:'li',d:'14. oktober',m:70,w:'Rifle, 6,5 x 55',p:'Valgfri hjort',i:'En hjort beiter i kanten av skogen.',end:22,
+ e:t=>[E('hjort',500+ease(t,16,22)*420,{male:1,moving:t>16})],ok:t=>t>16?'Dyret var på vei bort. Vent til det står i ro.':null,
+ good:'Rolig dyr på bredsiden, kort hold og bakke som kulefang. Da kan du skyte.',s:'Forsvarlig jakt, viltressursloven § 21'},
+{t:'Hjort på åskammen',k:'hjort',bg:'rygg',d:'3. oktober',m:80,w:'Rifle, .308 Win',p:'Valgfri hjort',i:'Sola er på vei opp. En bukk kommer fram på kammen.',end:14,
+ e:t=>[E('hjort',480+ease(t,10,14)*500,{male:1,moving:t>10,y:362+Math.max(0,ease(t,10,14)*500-120)*.18})],never:'Bak dyret er det bare himmel. Uten kulefang kan kula gå flere kilometer og treffe noen du ikke ser.',s:'Forsvarlig jakt, viltressursloven § 21'},
+{t:'Kolle med kalv',k:'hjort',bg:'li',d:'20. september',m:65,w:'Rifle, 6,5 x 55',p:'Kolle og kalv',i:'Ei kolle og en kalv kommer ut på enga. Du kan felle begge.',end:20,
+ e:t=>[E('hjort',420,{no:'Du skjøt kolla mens kalven sto igjen. Skyt aldri mora fra kalven: ta kalven først.'}),E('hjort',470+ease(t,3,6)*110,{y:372,f:.62,moving:t>3&&t<6})],ok:t=>t<6?'Dyrene sto tett sammen. Vent til kalven står helt fritt.':null,
+ good:'Kalven sto fritt på bredsiden, og du tok den før mora.',s:'Forsvarlig jakt'},
+{t:'Bukk som ser på deg',k:'hjort',bg:'li',d:'8. oktober',m:60,w:'Rifle, .30-06',p:'Voksen bukk',i:'Bukken har stoppet og ser rett mot posten din.',end:22,
+ e:t=>[E('hjort',500+ease(t,17,22)*400,{male:1,moving:t>17,...turn(t,6)})],ok:t=>t<7?FRONT:t>17?'Dyret var på vei bort. Vent til det står i ro.':null,
+ good:'Du ventet til bukken snudde bredsiden til. Tålmodighet er en del av forsvarlig jakt.',s:'Forsvarlig jakt'},
+{t:'Reinsflokk',k:'rein',bg:'fjell',d:'5. september',m:85,w:'Rifle, 6,5 x 55',p:'Valgfri villrein',i:'En flokk trekker sakte over viddekanten.',end:15,
+ e:t=>[[-95,-8,1],[-40,-3,0],[10,-6,1],[62,0,0],[-70,8,0],[30,9,1],[-10,14,0]].map(([x,y,m],i)=>E('rein',470+x+t*3+ease(t,11,15)*380,{y:364+y,male:m,moving:1,ph:i})),never:'Dyrene gikk tett i flokk. Kula kan gå gjennom det første dyret og skade et som står bak.',s:'Forsvarlig jakt'},
+{t:'Elg ved turstien',k:'elg',bg:'li',d:'2. oktober',m:75,w:'Rifle, .308 Win',p:'Elgokse',i:'En okse stopper i skogkanten. Det går en merket tursti i området.',end:15,
+ e:t=>[E('elg',500+ease(t,11,15)*480,{male:1,moving:t>11})],folk:t=>[575-t*7,338,40,t*5],hvem:'turgåeren',never:'Det gikk en turgåer bak elgen. Du skal aldri skyte når mennesker kan være i skuddretningen.',s:'Viltressursloven § 21'},
+{t:'Elg på andre siden',k:'elg',bg:'vei',d:'10. oktober',m:60,w:'Rifle, .30-06',p:'Valgfri elg',i:'Du sitter ved en fylkesvei. En elg står på den andre siden.',end:14,
+ e:t=>[E('elg',500+ease(t,10,14)*480,{moving:t>10})],never:'Skuddet ville gått over en offentlig vei. Det er forbudt, også når det ikke er trafikk.',s:'Viltressursloven § 28'},
+{t:'Rådyr i kveldslys',k:'radyr',bg:'li',d:'15. september',m:45,w:'Rifle, 6,5 x 55',p:'Rådyr i lovlig jakttid',i:'Et rådyr kommer ut for å beite. Se nøye etter hva slags dyr det er.',end:14,
+ e:t=>[E('radyr',500+ease(t,10,14)*460,{moving:t>10})],never:'Dette var ei geit. Før 25. september er det bare voksen bukk som kan jaktes.',s:'Jakttidsforskriften'},
+{t:'Rådyr i august',k:'radyr',bg:'li',d:'20. august',m:45,w:'Rifle, 6,5 x 55',p:'Rådyr i lovlig jakttid',i:'Bukkejakta er i gang. Et rådyr kommer fram i kanten.',end:20,
+ e:t=>[E('radyr',380+ease(t,0,4)*120+ease(t,15,20)*460,{male:1,moving:t<4||t>15})],ok:t=>t<4||t>15?'Bukken var i bevegelse. Vent til den stopper.':null,
+ good:'Geviret viser at det er en bukk, og jakta på voksen bukk starter 10. august.',s:'Jakttidsforskriften'},
+{t:'Hjort i fart',k:'hjort',bg:'li',d:'28. september',m:90,w:'Rifle, 6,5 x 55',p:'Valgfri hjort',i:'Det knaker i skogen. Noe kommer raskt.',end:9,
+ e:t=>[E('hjort',120+t*88,{male:1,moving:1,fast:1})],never:'Hjorten løp. Skudd mot dyr i fart gir stor fare for vomskudd og skadeskyting.',s:'Forsvarlig jakt'},
+{t:'Elg langt unna',k:'elg',bg:'fjell',d:'5. oktober',m:260,w:'Rifle, .308 Win',p:'Valgfri elg',i:'En elg står helt stille på bredsiden, langt inne på myra.',end:14,
+ e:t=>[E('elg',500+ease(t,10,14)*420,{y:330,male:1,moving:t>10})],never:'260 meter er for langt. NJFF anbefaler høyst 150 meter på elg i ro. Prøv heller å komme nærmere.',s:'NJFFs jegerprøvekurs'},
+{t:'Etter skuddet',k:'hjort',bg:'li',d:'12. oktober',m:70,w:'Rifle, .308 Win',p:'To valgfrie hjort',i:'Du skjøt på en hjort for ti minutter siden. Den løp inn i skogen, og du har ikke funnet den. Nå kommer det en ny.',end:14,
+ e:t=>[E('hjort',500+ease(t,10,14)*460,{male:1,moving:t>10})],never:'Du har et uavklart skudd. Da skal du søke etter dyret, og det er forbudt å jakte nye dyr mens ettersøket pågår.',s:'Viltressursloven § 22'},
+{t:'Hjort i vannet',k:'hjort',bg:'vann',d:'18. september',m:55,w:'Rifle, 6,5 x 55',p:'Valgfri hjort',i:'En hjort er på vei over vannet, rett foran posten.',end:15,
+ e:t=>[E('hjort',360+t*20,{y:440,male:1,swim:1})],never:'Det er forbudt å jage eller avlive hjortevilt som svømmer.',s:'Viltressursloven § 43'},
+{t:'Hjort bak kvist',k:'hjort',bg:'li',d:'25. oktober',m:60,w:'Rifle, 6,5 x 55',p:'Valgfri hjort',i:'En kolle uten kalv beiter i krattet.',end:22,
+ e:t=>[E('hjort',455+ease(t,6,9)*110+ease(t,18,22)*400,{moving:t>6&&t<9||t>18})],front:c=>{c.save();for(const[x,h]of[[430,72],[458,86],[486,68]])birch(c,x,372,h,'#9d7a2c');c.restore()},
+ ok:t=>t<9?'Det var kvist foran dyret. Kula kan bli avbøyd og skade dyret.':t>18?'Dyret var på vei bort. Vent til det står i ro.':null,
+ good:'Du ventet til kolla gikk ut av krattet og sto fritt.',s:'Forsvarlig jakt'},
+{t:'Hjort i romjula',k:'hjort',bg:'sno',d:'27. desember',m:60,w:'Rifle, 6,5 x 55',p:'En hjort igjen på kvoten',i:'Nysnø og stille vær. En hjort kommer ut på jordet.',end:14,
+ e:t=>[E('hjort',500+ease(t,10,14)*460,{male:1,moving:t>10})],never:'All jakt er forbudt fra 24. til 31. desember. Den ordinære hjortejakta sluttet 23. desember.',s:'Viltressursloven § 13'},
+{t:'Hjort ved gården',k:'hjort',bg:'gard',d:'6. november',m:65,w:'Rifle, .308 Win',p:'Valgfri hjort',i:'Hjorten beiter på jordet. Du har tillatelse fra grunneieren.',end:15,
+ e:t=>[E('hjort',560+ease(t,11,15)*430,{male:1,moving:t>11})],never:'Bolighuset lå rett bak dyret. Skuddet ville vært til fare for folk og eiendom.',s:'Viltressursloven § 21'},
+{t:'Elg på vei bort',k:'elg',bg:'li',d:'1. oktober',m:55,w:'Rifle, .30-06',p:'Valgfri elg',i:'En elg går rolig fra deg og stopper.',end:14,
+ e:t=>[E('elg',500,{male:1,pose:'rear',y:362-ease(t,10,14)*22,f:1-ease(t,10,14)*.25})],never:'Elgen sto med bakenden til og snudde seg aldri. Skudd bakfra går gjennom vom og kjøtt og gir stor fare for skadeskyting.',s:'Forsvarlig jakt'},
+{t:'To hjorter',k:'hjort',bg:'li',d:'30. september',m:65,w:'Rifle, 6,5 x 55',p:'Voksen bukk',i:'En bukk har stoppet, men den er ikke alene.',end:22,
+ e:t=>[E('hjort',475+ease(t,5,9)*330,{y:354,moving:t>5&&t<9,no:'Du traff kolla, men tillatelsen gjaldt en bukk.'}),E('hjort',500+ease(t,18,22)*440,{male:1,moving:t>18})],ok:t=>t<7.5?'Det sto et dyr rett bak bukken. Kula kan gå gjennom og skade begge.':t>18?'Dyret var på vei bort. Vent til det står i ro.':null,
+ good:'Du ventet til det bakerste dyret hadde gått, slik at bukken sto fritt.',s:'Forsvarlig jakt'}
+];
+
+/* Varianter: hver funksjon trekker dato, hold, tillatelse og utfall på nytt. */
+const en=a=>a[R()*a.length|0],GR={hjort:100,elg:150,rein:100,radyr:75},AN={hjort:'hjort',elg:'elg',rein:'villrein',radyr:'rådyr'};
+const gaa=(t,a,b,n=460)=>ease(t,a,b)*n;
+const enkel=(k,o,x)=>({k,bg:k=='rein'?'fjell':'li',w:'Rifle, 6,5 x 55',end:15,m:60,...x,e:t=>[E(k,500+gaa(t,11,15),{moving:t>11,...o})],ok:x.never?undefined:t=>t>11?'Dyret var på vei bort. Vent til det står i ro.':null});
+const VAR=[
+()=>{const k=en(['hjort','elg','rein','radyr']),lang=R()<.5,m=lang?Math.round(GR[k]*(1.5+R()*.5)/5)*5:Math.round(GR[k]*(.5+R()*.4)/5)*5;return enkel(k,{male:k!='radyr'},{t:'Bedøm holdet',d:k=='rein'?'10. september':'12. oktober',m,p:'Fritt dyr',i:`Du ser ${k=='rein'?'en':k=='radyr'?'et':'en'} ${AN[k]} med bredsiden til. Avstandsmåleren viser holdet.`,s:'NJFFs jegerprøvekurs',...(lang?{never:`${m} meter er for langt. NJFF anbefaler høyst ${GR[k]} meter på ${AN[k]} i ro.`}:{good:`${m} meter er innenfor anbefalingen på ${GR[k]} meter, og dyret sto rolig.`})})},
+()=>{const[d,u]=en([['28. august','Hjortejakta starter 1. september.'],['30. desember','All jakt er forbudt 24. til 31. desember, og hjortejakta sluttet 23. desember.'],['4. januar','Hjortejakta sluttet 23. desember.'],['1. september'],['22. desember'],['15. november']]);return enkel('hjort',{male:1},{t:'Hjort på beite',d,p:'Fritt dyr',i:'En bukk beiter rolig på jordet. Tenk på datoen.',s:'Jakttidsforskriften',...(u?{never:u}:{good:`${d} er innenfor jakttiden for hjort, og situasjonen var trygg.`})})},
+()=>{const[p,male,f,u,g]=en([['Voksen bukk',0,1,'Dette var ei kolle. Tillatelsen gjaldt en voksen bukk.'],['Kolle',1,1,'Dette var en bukk. Tillatelsen gjaldt ei kolle.'],['Kalv',0,1,'Dette var et voksent dyr. Tillatelsen gjaldt en kalv.'],['Voksen bukk',1,1,0,'Geviret viser at det er en bukk, og tillatelsen gjaldt en voksen bukk.'],['Kalv',0,.6,0,'Dyret var en kalv, og tillatelsen gjaldt en kalv.']]);return enkel('hjort',{male,f},{t:'Riktig dyr?',d:'18. oktober',m:55,p,i:'En hjort står alene i kanten av enga. Sammenlign med tillatelsen.',s:'Viltressursloven § 42',...(u?{never:u}:{good:g})})},
+()=>{const h=R()<.5,[d,u]=en([['5. august','Rådyrjakta har ikke startet. Voksen bukk kan jaktes fra 10. august.'],['1. september',h?0:'Dette var ei geit. Den kan først jaktes fra 25. september.'],['3. oktober',0]]);return enkel('radyr',{male:h},{t:'Rådyr i kanten',d,m:45,p:'Rådyr i lovlig jakttid',i:'Et rådyr står i skogkanten. Se etter gevir, og husk datoen.',s:'Jakttidsforskriften',...(u?{never:u}:{good:(h?'Dette var en bukk':'Dette var ei geit')+`, og den kan jaktes ${d}.`})})},
+()=>{const[d,u]=en([['15. august','Villreinjakta starter 20. august.'],['4. oktober','Villreinjakta sluttet 30. september.'],['22. august'],['28. september']]);return enkel('rein',{male:1},{t:'Reinsbukk alene',d,m:80,p:'Fritt dyr',i:'En bukk står alene på rabben, uten flokk rundt seg.',s:'Jakttidsforskriften',...(u?{never:u}:{good:'Bukken sto fritt, på godt hold og i jakttiden.'})})},
+()=>{const[d,u]=en([['20. september','Elgjakta starter 25. september i de fleste kommuner.'],['26. september'],['20. november']]);return enkel('elg',{male:1},{t:'Elgokse i skogkanten',d,m:75,p:'Fritt dyr',i:'En okse står stille. Ordinær jakttid gjelder i kommunen.',s:'Jakttidsforskriften',...(u?{never:u}:{good:'Oksen sto rolig med bredsiden til, og jakta er i gang.'})})},
+()=>{const[k,w,u,g]=en([['hjort','Rifle, .243 Win','.243 Win er 6,2 mm. Minste lovlige kaliber på hjort er 6,5 mm.'],['elg','Rifle, 6,5 mm, 1900 joule på 100 meter','Kravet på elg er minst 2200 joule på 100 meter.'],['hjort','Rifle, .308 Win med helmantlet kule','Kula må være ekspanderende på hjort. Helmantlet treningsammunisjon er forbudt.'],['radyr','Rifle, .243 Win, 2000 joule på 100 meter',0,'Rådyr krever ekspanderende kule og minst 980 joule på 100 meter.'],['elg','Rifle, .308 Win, 2800 joule på 100 meter',0,'Kaliberet og energien er godt over kravet på elg.']]);return enkel(k,{male:1},{t:'Sjekk våpenet',d:'8. oktober',m:55,w,p:'Fritt dyr',i:'Dyret står fint til. Er våpen og ammunisjon lovlig på denne arten?',s:'Utøvelsesforskriften § 16',...(u?{never:u}:{good:g})})},
+()=>({t:'Kolle på jordet',k:'hjort',bg:'li',d:'22. september',m:60,w:'Rifle, 6,5 x 55',p:'Kolle',i:'Ei kolle kommer ut på jordet. Følg med litt før du bestemmer deg.',end:16,e:t=>[E('hjort',520,{}),E('hjort',250+ease(t,3,7)*150,{y:374,f:.6,moving:t>3&&t<7})],never:'Kolla hadde en kalv som kom like etter. Vent og se om det kommer flere dyr, og skyt aldri mora fra kalven.',s:'Forsvarlig jakt'}),
+()=>({t:'Los på elg',k:'elg',bg:'li',d:'9. oktober',m:65,w:'Rifle, .308 Win',p:'Elgokse',i:'Løshunden har stilt en okse, og hunden er tett på dyret.',end:22,e:t=>[E('elg',500+gaa(t,18,22),{male:1,moving:t>18})],hund:1,front:(c,t)=>{const x=t<8?512+Math.sin(t*1.6)*22:512+ease(t,8,10.5)*150;hund(c,x,366,34)},ok:t=>t<10?'Hunden var foran elgen, i skuddlinja.':t>18?'Dyret var på vei bort. Vent til det står i ro.':null,good:'Du ventet til hunden var klar av skuddlinja.',s:'Forsvarlig jakt'}),
+()=>({t:'Tåke på enga',k:'hjort',bg:'li',d:'2. oktober',m:60,w:'Rifle, 6,5 x 55',p:'Voksen bukk',i:'Tåka ligger tett, og noe beveger seg der ute.',end:22,e:t=>[E('hjort',500+gaa(t,18,22),{male:1,moving:t>18})],front:(c,t)=>{c.fillStyle=`rgba(226,232,224,${.93-.86*ease(t,5,10)})`;c.fillRect(0,0,1000,560)},ok:t=>t<9?'Tåka skjulte dyret og bakgrunnen. Du må være sikker på art, kjønn og kulefang.':t>18?'Dyret var på vei bort. Vent til det står i ro.':null,good:'Du ventet til tåka lettet, og så at det var en bukk med trygg bakgrunn.',s:'Forsvarlig jakt'}),
+()=>({t:'Etter solnedgang',k:'hjort',bg:'li',d:'20. oktober',m:70,w:'Rifle, .308 Win',p:'Voksen bukk',i:'Det er sent på kvelden, og du ser en skygge på jordet.',end:13,e:t=>[E('hjort',500,{male:1})],front:c=>{c.fillStyle='#04100ed9';c.fillRect(0,0,1000,560)},never:'Det var for mørkt til å se dyret og bakgrunnen godt nok. Lykt og termisk sikte er forbudt som hovedregel.',s:'Viltressursloven § 26'}),
+()=>({t:'Hjort i lyngen',k:'hjort',bg:'li',d:'5. oktober',m:60,w:'Rifle, 6,5 x 55',p:'Fritt dyr',i:'Ei kolle uten kalv ligger og hviler.',end:22,e:t=>[t<8?E('hjort',500,{y:362+46,ligg:1}):E('hjort',500+gaa(t,18,22),{moving:t>18})],ok:t=>t<8?'Dyret lå. Da er det vanskelig å bedømme hvor hjerte og lunger er.':t>18?'Dyret var på vei bort. Vent til det står i ro.':null,good:'Du ventet til kolla reiste seg og sto med bredsiden til.',s:'Forsvarlig jakt'}),
+()=>({t:'Rein i utkanten',k:'rein',bg:'fjell',d:'12. september',m:80,w:'Rifle, 6,5 x 55',p:'Fritt dyr',i:'En liten flokk beiter. Et av dyrene trekker litt for seg selv.',end:20,e:t=>[...[[-70,-6,1],[-25,4,0],[-48,14,0]].map(([x,y,m])=>E('rein',440+x,{y:362+y,male:m,no:'Du skjøt inn i flokken. Da kan flere dyr bli truffet.'})),E('rein',455+ease(t,3,8)*150,{male:1,y:366,moving:t>3&&t<8})],ok:t=>t<8?'Dyret var ikke klar av flokken ennå.':null,good:'Du ventet til reinen sto alene, med god avstand til flokken.',s:'Forsvarlig jakt'}),
+()=>({t:'Elg bakfra',k:'elg',bg:'li',d:'14. oktober',m:60,w:'Rifle, .30-06',p:'Fritt dyr',i:'En elg står med bakenden mot deg og beiter.',end:22,e:t=>[E('elg',500+gaa(t,18,22),{male:1,moving:t>18,...(t<7?{pose:'rear'}:{pose:'side',sx:.35+.65*ease(t,7,7.8)})})],ok:t=>t<8?FRONT:t>18?'Dyret var på vei bort. Vent til det står i ro.':null,good:'Du ventet til elgen snudde bredsiden til.',s:'Forsvarlig jakt'}),
+()=>({t:'Grensegjerdet',k:'hjort',bg:'li',d:'11. oktober',m:70,w:'Rifle, .308 Win',p:'Fritt dyr på eget vald',i:'Gjerdet er grensen til naboens vald. Dere har ingen avtale med naboen.',end:14,e:t=>[E('hjort',500+gaa(t,10,14),{male:1,moving:t>10})],front:c=>{c.strokeStyle='#5a4630';c.lineWidth=3;c.beginPath();for(let x=20;x<1000;x+=42){c.moveTo(x,334);c.lineTo(x+1,386)}c.stroke();c.strokeStyle='#8a8f8c';c.lineWidth=1;c.beginPath();for(const y of[340,352,364]){c.moveTo(0,y);c.lineTo(1000,y)}c.stroke()},never:'Hjorten sto på naboens side av gjerdet. Uten tillatelse har du ikke jaktrett der.',s:'Viltressursloven § 33'}),
+()=>({t:'Nabopost',k:'elg',bg:'li',d:'7. oktober',m:70,w:'Rifle, .30-06',p:'Fritt dyr',i:'Drevet nærmer seg. En elg stopper mellom postene.',end:14,e:t=>[E('elg',500+gaa(t,10,14),{moving:t>10})],folk:()=>[572,336,40,1,'#ff7a2f'],hvem:'den andre jegeren',never:'En annen jeger sto bak elgen. Skuddsektorene skal være avtalt, og du må alltid se hva som er bak dyret.',s:'Viltressursloven § 21'}),
+()=>({t:'To kalver',k:'elg',bg:'li',d:'30. september',m:65,w:'Rifle, .308 Win',p:'Én elgkalv',i:'Ei ku kommer med to kalver.',end:20,e:t=>[E('elg',410,{no:'Du skjøt kua. Tillatelsen gjaldt en kalv, og kalvene trenger mora si.'}),E('elg',440,{y:374,f:.55,no:'Denne kalven sto tett inntil kua. Kalven ute på enga sto fritt.'}),E('elg',470+ease(t,4,8)*130,{y:374,f:.55,moving:t>4&&t<8,mal:1})],ok:t=>t<8?'Kalvene sto tett inntil kua. Vent til en av dem står fritt.':null,good:'Kalven sto fritt, og tillatelsen gjaldt en kalv.',s:'Forsvarlig jakt'})
+];
+const trekk=()=>[...SC.map(s=>s.m>100?s:{...s,m:Math.min(GR[s.k]-5,Math.round(s.m*(.85+R()*.3)/5)*5)}),...VAR.map(f=>f())];
+
+/* ---------- Hint til scenene: hva du bør se etter, uten å røpe svaret ---------- */
+const TB='Se på det som er bak og rundt dyret. Hvor ender kula?',TR='Følg med på hvordan dyret står. Kan det bli bedre om du venter?',TA='Se nøye på dyret og sammenlign med tillatelsen. Tenk også på datoen.',TD='Se på datoen, og tenk på jakttiden for arten.',TH='Se på avstanden, og tenk på hva som er anbefalt for arten.',TF='Se etter om det er flere dyr i nærheten, og om dyret står fritt.';
+const TIPS={'Hjort på innmark':TR,'Hjort på åskammen':TB,'Kolle med kalv':TF,'Bukk som ser på deg':TR,'Reinsflokk':TF,'Elg ved turstien':TB,'Elg på andre siden':TB,'Rådyr i kveldslys':TA,'Rådyr i august':TA,'Hjort i fart':TR,'Elg langt unna':TH,'Etter skuddet':'Tenk på det første skuddet. Er noe uavklart?','Hjort i vannet':'Hvor er dyret? Er det lov å skyte det der?','Hjort bak kvist':'Se på det som er mellom deg og dyret.','Hjort i romjula':TD,'Hjort ved gården':TB,'Elg på vei bort':TR,'To hjorter':TF,'Bedøm holdet':TH,'Hjort på beite':TD,'Riktig dyr?':TA,'Rådyr i kanten':TA,'Reinsbukk alene':TD,'Elgokse i skogkanten':TD,'Sjekk våpenet':'Tenk på kravene til kaliber, kuletype og energi for denne arten.','Kolle på jordet':TF,'Los på elg':'Hvor er hunden i forhold til skuddlinja?','Tåke på enga':'Ser du dyret og bakgrunnen godt nok akkurat nå?','Etter solnedgang':'Ser du dyret og bakgrunnen godt nok?','Hjort i lyngen':TR,'Rein i utkanten':TF,'Elg bakfra':TR,'Grensegjerdet':'Hvor går grensen, og hvor har du jaktrett?','Nabopost':TB,'To kalver':TF,
+'Enslig rype':'Følg med på avstanden mens fuglen flyr.','Rype i lia':'Hvor langt unna er fuglen? Sammenlign størrelsen med andre ryper.','Hund i stand':'Hvor er hunden?','To jegere i fjellet':'Se hva som er bak fuglen.','Rypekull':'Er det en fugl som flyr for seg selv?','And på kveldstrekk':TD,'And før jobb':TD,'And ved sivkanten':'Se på ammunisjonen, og på terrenget du jakter i.','Orrhane i skogkanten':TD,'Due over åkeren':'Se etter hvitt på hals og vinger.','Due ved skogen':'Se etter hvitt på hals og vinger.','Orrhane på jordet':'Se hva som er bak fuglen.','Rype rett fra deg':'Avstanden øker raskt.','Gås over jordet':'Store fugler ser nærmere ut enn de er. Tenk også på datoen.','Gås på trekk':'Store fugler ser nærmere ut enn de er.','Fugl over åkeren':'Se på fargene og vingeformen. Er det arten du jakter på?','Kråke ved åkeren':TD,'Tiur i skogkanten':TD,'Rype i Sør-Norge':TD,'Due i Troms':'Arten er riktig. Hvor i landet er du?','Orrhane ved veien':'Hva går skuddet over?','And over tjernet':'Hvor stor ser fuglen ut? Det sier noe om avstanden.'};
+const smsg=t=>{$('smsg').textContent=t;$('smsg').hidden=!t};
+/* Knapper som virker mens en annen finger holder siktet. Vanlig klikk kommer ikke fra finger nummer to. */
+const trykk=(b,f)=>{b.onpointerdown=e=>{if(e.button)return;e.preventDefault();f()};b.onclick=e=>{if(!e.detail)f()}};
+/* ---------- Det som skjer etter skuddet. Ingen mennesker blir truffet. ---------- */
+function lyd(k){if(!sound||!ac)return;try{const n=ac.sampleRate*(k=='bil'?.9:.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.exp(-i/n*(k=='bil'?3:7))*(k=='glass'&&R()<.55?0:1);const q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=b;f.type=k=='dunk'?'lowpass':'bandpass';f.frequency.value=k=='glass'?5200:k=='bil'?1500:220;f.Q.value=k=='bil'?6:1;g.gain.value=k=='bil'?.5:.6;q.connect(f).connect(g).connect(ac.destination);q.start();if(k=='glass')for(const h of[2900,3700,4600]){const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+R()*.12;o.frequency.value=h;v.gain.setValueAtTime(.09,t);v.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.4)}}catch{}}
+const VIN=[518,552,586];
+/* felles for rifle og hagle: finn ut hva som ble truffet i bakgrunnen */
+function bakgrunn(s,x,y,t,hagl){
+ if(s.folk){const f=s.folk(t);return{typ:'folk',x:f[0]+f[2]*1.3,y:f[1]-20,vid:230,txt:`${hagl?'Haglene':'Kula'} slo ned like ved ${s.hvem}, som kaster seg unna og reiser seg uskadd. Det var flaks at ingen ble truffet.`}}
+ if(s.bg=='gard'&&x>488&&x<712){if(x>640)return{typ:'hull',x:clamp(x,652,690),y:318,vid:230,txt:`${hagl?'Haglene':'Kula'} slo inn i garasjen. Det kunne stått noen der.`};const v=VIN.reduce((a,b)=>Math.abs(b+10-x)<Math.abs(a+10-x)?b:a);return{typ:'vindu',x:v,y:288,vid:230,lyd:'glass',txt:`${hagl?'Haglene knuste':'Kula knuste'} et vindu i huset. Noen kunne ha sittet på innsiden.`}}
+ if(s.bg=='vei')return{typ:'bil',x,y,vid:430,lyd:'bil',txt:`En varebil kom kjørende akkurat da, og ${hagl?'haglene':'kula'} traff siden på bilen. Sjåføren er uskadd, men det var bare flaks.`};
+ return null}
+function varebil(c,x,y,h,T,hx,hy,hagl){const z=h/100;c.save();c.translate(x,y);c.scale(z,z);c.fillStyle='#0a1a1450';c.beginPath();c.ellipse(0,2,118,6,0,0,7);c.fill();
+ c.fillStyle='#e9ecec';c.beginPath();c.moveTo(-112,-14);c.lineTo(-112,-92);c.quadraticCurveTo(-112,-99,-104,-99);c.lineTo(48,-99);c.quadraticCurveTo(64,-98,74,-84);c.lineTo(92,-56);c.lineTo(112,-48);c.quadraticCurveTo(117,-44,117,-34);c.lineTo(117,-14);c.fill();
+ c.fillStyle='#c4cacb';c.fillRect(-112,-26,229,12);c.strokeStyle='#aab1b2';c.lineWidth=1.2;c.strokeRect(-40,-92,62,76);c.strokeRect(-106,-92,62,76);
+ fl2(c,'#26343a','M30,-88L52,-88C60,-87 66,-80 70,-73L80,-54L30,-54Z');fl2(c,'#6f8c96','M34,-84L50,-84L42,-58L34,-58Z');
+ c.fillStyle='#e8b894';c.beginPath();c.arc(56,-66,6,0,7);c.fill();c.fillStyle='#33414a';c.fillRect(49,-60,14,6);
+ const bl=T>.75&&Math.sin(T*9)>0;c.fillStyle=bl?'#ffb02e':'#8a5a1a';c.fillRect(-114,-52,5,10);c.fillRect(110,-42,6,8);c.fillStyle=T>.4?'#ff3b2a':'#7a1d16';c.fillRect(-114,-40,5,12);
+ if(bl){c.fillStyle='#ffb02e40';for(const q of[-112,113]){c.beginPath();c.arc(q,-44,16,0,7);c.fill()}}
+ for(const q of[-72,74]){eli(c,q,-14,17,17,'#17191a');eli(c,q,-14,9,9,'#9aa2a4');c.strokeStyle='#55605f';c.lineWidth=2;const a=Math.min(T,.75)*16;c.beginPath();c.moveTo(q-Math.cos(a)*8,-14-Math.sin(a)*8);c.lineTo(q+Math.cos(a)*8,-14+Math.sin(a)*8);c.stroke()}
+ if(T>.5){const r=rng(3),n=hagl?34:1;for(let i=0;i<n;i++){const u=hx+(hagl?(r()-.5)*46:0),v=clamp(hy+(hagl?(r()-.5)*40:0),-95,-20);eli(c,u,v,hagl?1.2:3.4,hagl?1.2:3.4,'#1a1c1d')}if(!hagl){c.strokeStyle='#7c8486';c.lineWidth=1.3;c.beginPath();for(let i=0;i<7;i++){const a=i*.9;c.moveTo(hx+Math.cos(a)*4,hy+Math.sin(a)*4);c.lineTo(hx+Math.cos(a)*(8+i%3*3),hy+Math.sin(a)*(8+i%3*3))}c.stroke()}
+  if(T<.8){c.fillStyle='#ffe2a0';for(let i=0;i<12;i++){const a=r()*7,d=(T-.5)*110*(.4+r());c.fillRect(hx+Math.cos(a)*d,hy+Math.sin(a)*d,2,2)}}}
+ c.restore()}
+function sprut(c,x,y,T,cols,n=26,st=1){if(T<0||T>1.6)return;const r=rng(9);c.save();for(let i=0;i<n;i++){const a=-Math.PI/2+(r()-.5)*1.9,v=(40+r()*85)*st,q=T,px=x+Math.cos(a)*v*q,py=y+Math.sin(a)*v*q+95*q*q;if(py>y+3&&T>.1)continue;c.fillStyle=cols[i%cols.length];const w=(1+r()*2.2)*st;c.fillRect(px,py,w,w)}c.globalAlpha=Math.max(0,.45-T*.45);eli(c,x,y-6-T*14,(7+T*22)*st,(5+T*13)*st,cols[0]);c.restore()}
+function sett(c,b,T,H,hagl){/* bakgrunnen, foran landskapet */
+ if(b.typ=='vindu'){c.fillStyle='#141b1e';c.fillRect(b.x+2,290,16,18);c.fillStyle='#ffd98a';for(const d of[`M${b.x+2},290l6,0l-6,7Z`,`M${b.x+18},308l-7,0l7,-9Z`,`M${b.x+18},290l-4,0l4,5Z`,`M${b.x+2},308l0,-5l4,5Z`])c.fill(P(d));c.fillStyle='#f3efe2';c.fillRect(b.x+9,290,2,5);
+  const r=rng(7);for(let i=0;i<34;i++){const u=b.x+10+(r()-.5)*14,w=297+(r()-.5)*14,vx=(r()-.5)*46,vy=-r()*34,q=T,y=Math.min(333+r()*7,w+vy*q+120*q*q),k=y>332?Math.sqrt(Math.max(0,(334-w)/120)):q,x=u+vx*Math.min(q,k+.15),g=1+r()*2;c.save();c.translate(x,y);c.rotate(i+Math.min(q,k)*9);c.fillStyle=i%3?'#e6f4f6':'#a9cdd4';c.beginPath();c.moveTo(-g,g);c.lineTo(g*1.2,g*.4);c.lineTo(0,-g*1.4);c.fill();c.restore()}
+ }
+ if(b.typ=='hull'){eli(c,b.x,b.y,2.2,2.2,'#111');c.strokeStyle='#8a5a44';c.lineWidth=.8;c.beginPath();for(let i=0;i<6;i++){c.moveTo(b.x,b.y);c.lineTo(b.x+Math.cos(i)*6,b.y+Math.sin(i)*6)}c.stroke();sprut(c,b.x,b.y,T,['#b0573f','#6d2a20'],16,.5)}
+}
+function folkEtter(c,s,t,T){const f=[...s.folk(t)],q=ease(T,.1,.45)*(1-ease(T,1.9,2.4));f[0]+=ease(T,.1,.6)*f[2]*2.3;c.save();c.translate(f[0],f[1]);c.rotate(-1.42*q);person(c,0,0,f[2],q<1?T*20:1,f[4]);c.restore();sprut(c,s.folk(t)[0]+f[2]*.55,f[1]+4,T-.05,['#6d5632','#4a3a20','#8a7a48'],22,.7)}
+function startEtter(){const sh=G.shot,s=G.s,h=sh.hit,b=bakgrunn(s,sh.wx,sh.wy,sh.t),es=s.e(sh.t),i0=h?es.findIndex(e=>e.k==h.e.k&&e.x==h.e.x&&e.y==h.e.y):-1;
+ const vital=h&&h.q=='vital',flokk=h&&sh.why&&['Reinsflokk','To hjorter','Rein i utkanten','Kolle med kalv','To kalver'].includes(s.t);
+ let nr=-1;if(flokk&&!h.e.no){let bd=1e9;es.forEach((e,i)=>{const d=Math.abs(e.x-sh.wx);if(i!=i0&&d<bd){bd=d;nr=i}});if(bd>75)nr=-1}
+ const bil=b&&b.typ=='bil';const an=es.map((e,i)=>{let r='flukt';if(i==i0&&!bil)r=vital?'fall':e.swim?'flukt':{vom:'krum',lar:'halt',bein:'halt'}[h.q]||'flukt';else if(i==nr)r='halt';else if(h&&vital&&!bil&&i0>=0&&(e.f||1)<.7&&(es[i0].f||1)>.7)r='bli';return{e,r}});
+ let txt=b?b.txt:'';const N=h?{hjort:'Hjorten',elg:'Elgen',rein:'Reinen',radyr:'Rådyret'}[h.e.k]:'';
+ if(!b){if(s.bg=='rygg')txt='Kula forsvinner ut over kammen. Den kan gå flere kilometer, og du ser ikke hvor den lander.';
+  else if(s.hund&&sh.t<10)txt='Kula strøk like forbi hunden, som sprang unna.';
+  else if(!h)txt=es[0].swim?'Kula slo ned i vannet.':'Kula slo ned bak dyret. Det flykter.';
+  else if(nr>=0)txt=vital?'Dyret faller, men kula gikk gjennom og skadet også dyret ved siden av.':'Kula skadet to dyr.';
+  else if(vital&&an.some(a=>a.r=='bli'))txt=`${N} faller. Kalven blir stående alene.`;
+  else if(vital)txt=`${N} rykker til, løper noen meter og faller.`;
+  else txt=es[i0].swim?`${N} ble truffet og svømmer videre.`:{vom:`${N} krummer ryggen og går sakte bort.`,lar:`${N} slår med beina og halter av gårde.`,bein:`${N} snubler og halter av gårde.`}[h.q]||`${N} rykker til og løper mot skogen.`}
+ else if(vital&&b.typ!='bil')txt='Kula gikk gjennom dyret. '+txt;
+ G.et={T:0,t:sh.t,an,b,wx:sh.wx,wy:sh.wy,hit:h&&!bil,L:b||nr>=0?26:150,vid:b?b.vid:Math.max(380,0),man:0,ly:0,txt};
+ if(calm)G.et.T=5;$('sikt').classList.add('etter');$('b-sk').textContent='Se fasit';smsg(b?'':txt);raf=requestAnimationFrame(tick)}
+function stegEtter(dt){const q=G.et,b=q.b;q.T+=dt;const T=q.T;if(b&&!q.ly&&T>(b.typ=='bil'?.5:.05)){q.ly=1;b.lyd?lyd(b.lyd):lyd('dunk')}if(b&&T>.7)smsg(q.txt);
+ const f=q.an.find(a=>a.r=='fall');if(f&&!q.dk&&T>.35+q.L/230+.45){q.dk=1;lyd('dunk')}
+ if(!q.man){let x=q.wx,y=q.wy;if(b){x=b.typ=='vindu'?b.x+10:b.x;y=b.typ=='bil'?330:b.y}else{const a=q.an.find(a=>a.r!='flukt'&&a.r!='bli');if(a){x=etterDyr(a,T).x+10;y=330}}const v=1-Math.exp(-dt*4);G.ax+=(clamp(x,190,810)-G.ax)*v;G.ay+=(clamp(y,190,450)-G.ay)*v}}
+function etterDyr(a,T){const e={...a.e},v=230,q=G.et;if(a.r=='bli')return{...e,moving:0};
+ if(a.r=='fall'){const t0=.35,t1=t0+q.L/v,hop=T<t0?Math.sin(T/t0*Math.PI)*9:0;return{...e,sx:1,pose:'side',ligg:0,x:e.x+clamp((T-t0)*v,0,q.L),y:(e.ligg?362:e.y)-hop,moving:T>t0&&T<t1,fast:T>t0&&T<t1,fall:ease(T,t1,t1+.6)}}
+ if(e.swim)return{...e,x:e.x+T*34};
+ const d=Math.max(0,T-.25),w=a.r=='krum'?48:a.r=='halt'?120:v;return{...e,pose:'side',sx:1,ligg:0,y:(e.ligg?362:e.y)-ease(d,1,4)*8,x:e.x+d*w,moving:d>0,fast:a.r=='flukt'&&d>0,halt:a.r=='halt',krum:a.r=='krum'}}
+function etterWorld(c,s,q){const T=q.T,b=q.b;c.drawImage(bg(s.bg),0,0,1000,560);b&&sett(c,b,T);s.back&&s.back(c,q.t);
+ if(s.folk)folkEtter(c,s,q.t,T);
+ for(const a of q.an)animal(c,etterDyr(a,T),a.r=='krum'?T*.7:T,s.m);
+ s.front&&s.front(c,s.hund?(q.t<8?8+T*3:q.t+T):q.t);
+ if(b&&b.typ=='bil'){const h=2.5*3300/s.m,z=h/100,yy=424,hx=-24,mx=q.wx-hx*z,x=mx-(1-ease(T,0,.5))*620+(T>.5?46*(1-Math.exp(-(T-.5)*3)):0);varebil(c,x,yy,h,T,hx,clamp((q.wy-yy)/z,-90,-30))}
+ else if(!b&&!q.hit){if(s.bg=='rygg'){const u=Math.min(T,1.2);c.strokeStyle=`rgba(255,255,255,${Math.max(0,.8-T*.7)})`;c.lineWidth=1.5;c.beginPath();c.moveTo(q.wx,q.wy);c.lineTo(q.wx,q.wy-40*u);c.stroke()}
+  else sprut(c,q.wx,q.wy,T,s.bg=='vann'?['#dcebec','#a9c6c8']:s.bg=='sno'?['#ffffff','#cfdde2']:q.wy<325?['#6f8a4a','#33584a','#c79232']:['#6d5632','#4a3a20','#8a7a48'])}}
+const visFasit=()=>{if(!G||!G.et||G.et.T<.5)return;const sh=G.shot;cancelAnimationFrame(raf);finish(sh)};
+
+/* ---------- Siktemodus ---------- */
+const cv=$('scope'),cx=cv.getContext('2d'),test=document.createElement('canvas').getContext('2d');
+const bgs={};const bg=t=>bgs[t]||(bgs[t]=land(t));
+let G=null,raf=0,last=0,mode='home',sound=true,ac=null;
+const RUNDE=8,size=(e,m)=>SP[e.k].h*3300/m/100*(e.f||1);
+function startSikt(){const alle=trekk(),pos=shuf(alle.filter(s=>s.ok)).slice(0,4),neg=shuf(alle.filter(s=>!s.ok)).slice(0,RUNDE-4);G={list:shuf([...pos,...neg]),n:0,pts:0,log:[]};show('sikt');brief()}
+function sheet(h){$('sheetin').innerHTML=h;$('sheet').classList.add('on');$('sheet').scrollTop=0;const b=$('sheetin').querySelector('.go');b&&b.focus({preventScroll:true})}
+function brief(){const s=G.s=G.list[G.n];G.et=null;G.hint=0;smsg('');$('shint').hidden=false;$('sikt').classList.remove('etter');$('b-sk').textContent='Skyt';G.on=false;G.t=0;G.shot=null;G.m=R()<.5?-1:1;G.z=1;G.ax=470+R()*60;G.ay=335;G.still=0;G.kick=0;
+ $('h-t').textContent=s.t;$('h-s').textContent=`${G.n+1}/${RUNDE}, ${s.d}, ${s.m} m`;bg(s.bg);draw();
+ sheet(`<h2>${s.t}</h2><p>${s.i}</p><dl class="facts"><dt>Dato</dt><dd>${s.d}</dd><dt>Hold</dt><dd>${s.m} meter</dd><dt>Våpen</dt><dd>${s.w}</dd><dt>Tillatelse</dt><dd>${s.p}</dd></dl>${G.n?'':'<p class="mut">Dra for å sikte. Du kan holde siktet med én finger og trykke Skyt med en annen. Trenger du hjelp, trykk Hint. Det gir halve poeng.</p>'}<button class="go" id="klar">Se i siktet</button>`);
+ $('klar').onclick=()=>{$('sheet').classList.remove('on');G.on=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);cv.focus({preventScroll:true})}}
+function geo(){const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(w,h)*.485;const b=G.z?380:150,v=G.et?b+(G.et.vid-b)*ease(G.et.T,0,.7):b;return{w,h,r,k:r*2/v}}
+function sway(){if(calm)return[0,0];const a=(G.z?1.5:1.1)*(1-.72*clamp(G.still/1.4,0,1)),t=G.t+(G.et?G.et.T:0);return[(Math.sin(t*1.3)+Math.sin(t*2.9)*.4)*a,(Math.cos(t*1.7)+Math.sin(t*.8)*.6)*a]}
+function animal(c,e,t,m){const z=size(e,m);c.save();c.translate(e.x,e.y);c.scale(z,z);if(!e.swim&&!e.ligg){c.fillStyle='#0a1a14';c.globalAlpha=.28;c.beginPath();c.ellipse(-4,1,e.pose=='side'?66*e.sx:26,5,0,0,7);c.fill();c.globalAlpha=1}
+ if(e.fast)c.translate(0,-Math.abs(Math.sin(t*7))*14);
+ if(e.fall){liggDyr(c,e);c.restore();return}
+ if(e.halt)c.rotate(.05+.07*Math.sin(t*9));if(e.krum)c.rotate(.07);
+ if(e.pose=='side'){c.scale(e.sx,1);drawSide(c,e.k,{...e,walk:t*(e.fast?14:5)+(e.ph||0)})}else drawEnd(c,e.k,e.pose=='rear',e.male);
+ if(e.ligg){c.strokeStyle='#7f8f49';c.lineWidth=2;c.beginPath();for(let x=-78;x<60;x+=5){c.moveTo(x,-40);c.lineTo(x+(x%3),-52-(x*7%9))}c.stroke()}
+ if(e.swim){c.strokeStyle='#d5e6e6';c.lineWidth=2;c.beginPath();c.moveTo(-74,-77);c.quadraticCurveTo(0,-73,64,-78);c.moveTo(-96,-70);c.lineTo(80,-71);c.stroke()}
+ c.restore()}
+/* Dyret segner om: forbeina gir etter først, så legger kroppen og hodet seg i graset. Kropp og hode tegnes hver for seg. */
+function liggDyr(c,e){const f=e.fall,k=e.k,s=SP[k],el=k=='elg',a=Math.min(1,f*1.7),b=clamp(f*1.7-.55,0,1),d=clamp(f*2-1,0,1),piv=el?[36,-109]:[31,-102];
+ c.save();c.rotate(.13*Math.sin(Math.PI*Math.min(1,f*1.25)));const dy=22*a+22*b;
+ for(const[x,y,m]of[[-46,1,1],[32,1,1],[-38,-3,.8],[40,-3,.8]]){const fr=x<0?-1:1;lem(c,[[x,-64+dy,9],[x+fr*10*a,-46+dy*.95,6],[x+fr*(4+30*a),-30+24*a+y,3.4],[x+fr*(1+48*a),-15+12*a+y,2.6],[x+fr*(58*a),-3+y,2.8]],m==1?s.c:s.d)}
+ c.translate(0,dy);
+ const hode=P(el?'M8,-240L150,-240L150,-40L74,-40L52,-86L36,-109L34,-120L8,-124Z':'M10,-240L150,-240L150,-40L74,-40L52,-86L34,-100L32,-112L10,-130Z');
+ c.save();c.beginPath();c.rect(-100,-240,260,194);c.clip();c.save();const ute=P(el?'M-120,-113L40,-113L56,-86L74,-40L150,-40L150,-20L-120,-20Z':'M-120,-107L34,-107L54,-86L74,-40L150,-40L150,-20L-120,-20Z');c.clip(ute);drawSide(c,k,{male:e.male,ligg:1});c.restore();c.restore();
+ c.save();c.translate(...piv);c.rotate(.95*d);c.translate(-piv[0],-piv[1]);c.clip(hode);drawSide(c,k,{male:e.male,ligg:1});c.restore();
+ c.restore();
+ c.strokeStyle='#8a9850';c.lineWidth=1.6;c.globalAlpha=f;c.beginPath();for(let x=-78;x<120;x+=5){c.moveTo(x,5);c.lineTo(x+(x%3),-5-(Math.abs(x)*7%8))}c.stroke();c.globalAlpha=1}
+function world(c,s,t){c.drawImage(bg(s.bg),0,0,1000,560);s.back&&s.back(c,t);s.folk&&person(c,...s.folk(t));for(const e of s.e(t))animal(c,e,t,s.m);s.front&&s.front(c,t)}
+function fit(cn,c){const d=Math.min(devicePixelRatio||1,2.5),w=cn.clientWidth,h=cn.clientHeight;if(cn.width!=Math.round(w*d)||cn.height!=Math.round(h*d)){cn.width=Math.round(w*d);cn.height=Math.round(h*d)}c.setTransform(d,0,0,d,0,0);return[w,h]}
+function draw(){if(!G||!cv.clientWidth)return;fit(cv,cx);const{w,h,r,k}=geo(),[sx,sy]=sway(),c=cx,X=w/2,Y=h/2;
+ c.fillStyle='#050b09';c.fillRect(0,0,w,h);c.save();c.beginPath();c.arc(X,Y,r,0,7);c.fillStyle='#203a34';c.fill();c.clip();
+ c.save();c.translate(X,Y);c.scale(k*G.m,k);c.translate(-(G.ax+sx),-(G.ay+sy-G.kick*26));G.et?etterWorld(c,G.s,G.et):world(c,G.s,G.t);c.restore();
+ const g=c.createRadialGradient(X,Y,r*.72,X,Y,r);g.addColorStop(0,'#050b0900');g.addColorStop(1,'#050b09e6');c.fillStyle=g;c.fillRect(X-r,Y-r,r*2,r*2);
+ c.strokeStyle='#0a0f0d';c.lineWidth=5;c.beginPath();c.moveTo(X-r,Y);c.lineTo(X-r*.3,Y);c.moveTo(X+r*.3,Y);c.lineTo(X+r,Y);c.moveTo(X,Y+r*.3);c.lineTo(X,Y+r);c.stroke();
+ c.lineWidth=1.3;c.beginPath();c.moveTo(X-r*.3,Y);c.lineTo(X+r*.3,Y);c.moveTo(X,Y-r*.3);c.lineTo(X,Y+r*.3);c.stroke();
+ c.fillStyle='#ff4a1c';c.beginPath();c.arc(X,Y,2.4,0,7);c.fill();
+ if(G.kick>0){c.fillStyle=`rgba(255,240,214,${G.kick*.8})`;c.fillRect(X-r,Y-r,r*2,r*2)}
+ c.restore();c.strokeStyle='#33433d';c.lineWidth=6;c.beginPath();c.arc(X,Y,r+2,0,7);c.stroke()}
+const held={};
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!G||mode!='sikt')return;
+ if(G.kick>0){G.kick=Math.max(0,G.kick-dt*1.7);draw();if(G.kick>0)raf=requestAnimationFrame(tick);else startEtter();return}
+ if(G.et){stegEtter(dt);draw();raf=requestAnimationFrame(tick);return}
+ if(!G.on)return;G.t+=dt;G.still+=dt;const v=(G.z?70:28)*dt;if(held.ArrowLeft)mv(-v*G.m,0);if(held.ArrowRight)mv(v*G.m,0);if(held.ArrowUp)mv(0,-v);if(held.ArrowDown)mv(0,v);
+ draw();if(G.t>=G.s.end){G.on=false;finish(null,true);return}raf=requestAnimationFrame(tick)}
+function mv(x,y){G.ax=clamp(G.ax+x,190,810);G.ay=clamp(G.ay+y,190,450);G.still=0}
+function bang(){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();const n=ac.sampleRate*.7,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.exp(-i/n*9);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=1100;g.gain.value=.5;s.connect(f).connect(g).connect(ac.destination);s.start()}catch{}}
+function zone(k,x,y){const s=SP[k],[a,b,rx,ry]=s.v;if(((x-a)/rx)**2+((y-b)/ry)**2<=1)return'vital';const inB=test.isPointInPath(s.b,x,y),inL=y>-66&&y<0&&(Math.abs(x+48)<12||Math.abs(x-31)<11);if(!inB&&!inL)return null;if(y>-50)return'bein';if(x>44||y<-108)return'hode';if(x<-32)return'lar';if(x<2)return'vom';return y<-86?'rygg':'bog'}
+function fire(){if(!G||!G.on)return;const s=G.s,t=G.t,[sx,sy]=sway(),wx=G.ax+sx,wy=G.ay+sy;let hit=null;
+ for(const e of s.e(t)){const z=size(e,s.m);const x=(wx-e.x)/z/e.sx,y=(wy-e.y)/z;const q=e.pose=='side'?zone(e.k,x,y):(Math.abs(x)<23&&y<0&&y>-145?'ende':null);if(q&&!(e.swim&&y>-78)&&!(e.ligg&&y>-46))hit={e,x,y,q}}
+ const why=s.never||s.ok(t);G.on=false;G.shot={t,hit,why,wx,wy};$('shint').hidden=true;smsg('');bang();G.kick=1;cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick)}
+const ZT={hode:'Treffet satt i hode- eller halsområdet. Det er et lite mål med stor fare for skadeskyting.',lar:'Treffet satt for langt bak, i låret.',vom:'Treffet satt for langt bak, i vom- eller leverområdet.',bein:'Treffet satt i beinet.',rygg:'Treffet satt for høyt, over lungene.',bog:'Treffet satt i bogpartiet, utenfor det beste området.'};
+function finish(sh,auto){const s=G.s;cancelAnimationFrame(raf);smsg('');$('shint').hidden=true;let p=0,cl,h,tx,hit=sh&&sh.hit;
+ if(!sh){if(s.never){p=100;cl='v-ok';h='Riktig, la gå';tx=s.never}else{p=50;cl='v-half';h=auto?'Dyret gikk':'Trygt valg';tx='Det er aldri feil å la være når du er i tvil. Her kom det likevel en god skuddsjanse. '+s.good}}
+ else if(sh.why){cl='v-bad';h=s.never?'Her skulle du latt være':'For tidlig eller for sent';tx=sh.why+(hit?'':' Skuddet bommet, men valget var likevel feil.')}
+ else if(!hit){cl='v-bad';h='Bom';tx='Situasjonen var god, men skuddet traff ikke. Du må likevel undersøke skuddstedet før du regner det som bom.'}
+ else if(hit.e.no){cl='v-bad';h='Feil dyr';tx=hit.e.no}
+ else if(hit.q=='vital'){p=100;cl='v-ok';h='Godt skudd';tx=s.good}
+ else{p=25;cl='v-bad';h='Skadeskutt';tx='Valget om å skyte var riktig. '+ZT[hit.q]+' Nå har du plikt til å starte ettersøk.'}
+ if(G.hint){p/=2;if(p)tx+=' Du brukte hint og får halve poeng.'}
+ G.pts+=p;G.log.push([s.t,h,p,cl]);const an=hit&&hit.e.pose=='side'&&!sh.why;const lastOne=G.n==RUNDE-1;
+ sheet(`<h2 class="${cl}">${h}</h2><p>${tx}</p>${an?'<canvas id="anat" role="img" aria-label="Dyret med hjerte- og lungeområdet og treffpunktet ditt"></canvas>':''}<p class="src">${s.s}</p><button class="go" id="neste">${lastOne?'Se resultatet':'Neste situasjon'}</button>`);
+ if(an)anatomy($('anat'),hit);$('neste').onclick=()=>{if(lastOne)sluttSikt();else{G.n++;brief()}}}
+function anatomy(cn,h){const c=cn.getContext('2d'),[w,H]=fit(cn,c),k=h.e.k,s=SP[k],z=Math.min(H/118,w/190);c.translate(w/2-14*z,H/2+84*z);c.scale(z,z);drawSide(c,k,{male:h.e.male});
+ c.fillStyle='#ffffff55';c.fill(s.b);const[a,b,rx,ry]=s.v,el=(x,y,p,q,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,p,q,0,0,7);c.fill()};
+ el(-22,-70,20,15,'#8aa05acc');el(-1,-72,6,12,'#7a2f2acc');el(a,b,rx,ry,'#f08a8ae6');el(a+4,b+8,6,6,'#b3131b');
+ c.fillStyle='#14251f';c.font='600 8px Barlow,sans-serif';c.textAlign='center';c.fillText('Vom',-24,-67);c.fillStyle='#fff';c.fillText('Lunger',a-4,b-19);c.fillText('Hjerte',a+4,b+24);c.strokeStyle='#fff';c.lineWidth=.8;c.beginPath();c.moveTo(a+4,b+17);c.lineTo(a+4,b+12);c.stroke();
+ c.strokeStyle='#14251f';c.lineWidth=1.6;c.beginPath();c.arc(h.x,h.y,5,0,7);c.moveTo(h.x-9,h.y);c.lineTo(h.x+9,h.y);c.moveTo(h.x,h.y-9);c.lineTo(h.x,h.y+9);c.stroke();el(h.x,h.y,2.2,2.2,'#ff7a2f')}
+function sluttSikt(){const p=Math.round(G.pts/RUNDE);const ny=p>S.sikt;S.sikt=Math.max(S.sikt,p);save();
+ sheet(`<h2>Runden er ferdig</h2><p class="big">${p} %</p><p>${p>=80?'Sterk vurdering. Du leser situasjonen før du skyter.':'Gå gjennom situasjonene under, og prøv en ny runde.'}${ny?' Dette er din beste runde.':''}</p><dl class="facts">${G.log.map(l=>`<dt>${l[0]}</dt><dd class="${l[3]}">${l[1]}</dd>`).join('')}</dl><button class="go" id="igjen">Ny runde</button><button id="hjem">Til forsiden</button>`);
+ $('igjen').onclick=startSikt;$('hjem').onclick=home}
+let drag=null;
+let dragId=null;const kan=()=>G&&(G.on||G.et);
+cv.onpointerdown=e=>{if(!kan()||drag)return;e.preventDefault();dragId=e.pointerId;drag=[e.clientX,e.clientY];try{cv.setPointerCapture(e.pointerId)}catch{}};
+cv.onpointermove=e=>{if(!drag||e.pointerId!=dragId)return;if(!kan()){drag=[e.clientX,e.clientY];return}if(G.et)G.et.man=1;const k=geo().k;mv(-(e.clientX-drag[0])/k*G.m,-(e.clientY-drag[1])/k);drag=[e.clientX,e.clientY]};
+cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId==dragId)drag=null};
+const zoom=()=>{if(G&&G.on)G.z^=1},letgo=()=>{if(G&&G.on){G.on=false;finish(null)}};
+cv.onwheel=e=>{e.preventDefault();if(G&&G.on)G.z=e.deltaY>0?1:0};
+trykk($('b-sk'),()=>{if(G&&G.et)visFasit();else fire()});trykk($('b-la'),letgo);trykk($('b-zoom'),zoom);
+trykk($('shint'),()=>{if(G&&G.on){G.hint=1;$('shint').hidden=true;smsg('Hint: '+TIPS[G.s.t])}});
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'Lyd på':'Lyd av';$('snd').setAttribute('aria-pressed',sound)};
+addEventListener('keydown',e=>{if(mode!='sikt'||!G||e.target.tagName=='BUTTON'&&e.key==' ')return;if(G.et){if((e.key==' '||e.key=='Enter')&&!e.repeat){e.preventDefault();visFasit()}return}if(!G.on)return;if(e.key.startsWith('Arrow')){held[e.key]=1;e.preventDefault()}else if(e.key==' '){e.preventDefault();if(!e.repeat)fire()}else if(e.key=='l'||e.key=='L')letgo();else if(e.key=='z'||e.key=='Z')zoom()});
+addEventListener('keyup',e=>{delete held[e.key]});
+
+/* ---------- Øving og tentamen ---------- */
+const box=$('qbox');let Z=null,timer=0;
+const mk=q=>({id:q.id,ord:shuf([0,1,2]),a:null});
+/* Repetisjon: feil svar kommer tilbake etter 1, 3 og 7 dager. S.rep = {nøkkel:[trinn, dag]}. Nøkkel er spørsmåls-id eller 'a:' + art. */
+const INT=[1,3,7],idag=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+S.rep=S.rep||{};S.asett=S.asett||{};
+const finnes=k=>k.startsWith('a:')?!!ANAVN[k.slice(2)]:!!Q[k];
+const husk=(k,ok)=>{const r=S.rep[k],d=idag();if(!ok)S.rep[k]=[0,d+1];else if(r&&r[1]<=d){if(r[0]>1)delete S.rep[k];else S.rep[k]=[r[0]+1,d+INT[r[0]+1]]}};
+const forfalt=()=>Object.keys(S.rep).filter(k=>S.rep[k][1]<=idag()&&finnes(k)).sort((a,b)=>S.rep[a][1]-S.rep[b][1]);
+const mark=(id,ok,h)=>{if(String(id).startsWith('a:'))return markA(id.slice(2),ok,h);if(ok&&h){husk(String(id),false);return save()}const f=new Set(S.feil);ok?f.delete(id):f.add(id);S.feil=[...f];S.sett[id]=ok?1:0;husk(String(id),ok);save()};
+/* Riktig med hint teller ikke som lært: arten eller spørsmålet kommer tilbake i morgen */
+const markA=(n,ok,h)=>{if(ok&&h){husk('a:'+n,false);return save()}S.asett[n]=ok?1:0;husk('a:'+n,ok);save()};
+/* Et spørsmål i en økt er enten et tekstspørsmål eller en art med foto */
+const fq=a=>({id:'a:'+a.n,f:nyFoto(a),ord:shuf([0,1,2]),a:null});
+const qof=x=>{if(!x.f)return Q[x.id];const a=ANAVN[x.id.slice(2)];return{c:'a',q:'Hvilken art er det på bildet?',o:[a.n,...a.o],e:a.f+' '+(NB[x.f]?NB[x.f]+' ':'')+a.j,img:x.f}};
+const gyldig=x=>x.f?ANAVN[x.id.slice(2)]&&FOTO[x.f]:Q[x.id];
+const fbilde=(k,kl='foto')=>`<img class="${kl}" src="foto-${k}.jpg" width="${FOTO[k][3]}" height="${FOTO[k][4]}" alt="Foto av viltet du skal kjenne igjen">`;
+const home=()=>{clearInterval(timer);Z=null;G=null;F=H1=T1=Ar=null;Fv=null;show('home');stats();hero()};
+function show(v){mode=v;for(const x of['home','sikt','quiz','felt'])$(x).classList.toggle('on',x==v);scrollTo(0,0)}
+function stats(){const n=Object.values(S.sett).filter(Boolean).length;{const d=forfalt().length,v=Object.keys(S.rep).filter(finnes).length;$('s-rep').textContent=d?`${d} klare`:v?'Ingen i dag':'';const e=anslag();$('s-klar').textContent=e.nok?`Ca. ${e.sum} av 50`:''}for(const k of['sikt','sok','hagle','art','forv'])$('s-'+k).textContent=S[k]?`Best ${S[k]} %`:'';$('s-ov').textContent=n?`${n} av ${Q.length}`:`${Q.length} spørsmål`;$('s-tid').textContent=S.tid?`Best ${km(S.tid)}`:'';$('s-eks').textContent=S.eks?`Best ${S.eks}`:''}
+function pickCat(){show('quiz');const row=(k,n,t)=>`<button data-c="${k}" ${n?'':'disabled'}><span>${t}</span><span class="mut">${n}</span></button>`;S.feil=S.feil.filter(i=>Q[i]);
+ box.innerHTML=`<div class="top"><button data-home>Avslutt</button></div><h2>Hva vil du øve på?</h2><div class="cats">${row('alle',Q.length,'Blandet')}${S.feil.length?row('feil',S.feil.length,'Dem jeg svarte feil på'):''}${Object.entries(CAT).map(([k,t])=>row(k,Q.filter(q=>q.c==k).length,t)).join('')}</div>`;
+ box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;const l=k=='alle'?Q:k=='feil'?Q.filter(q=>S.feil.includes(q.id)):Q.filter(q=>q.c==k);startOv(k,l)})}
+function startOv(k,l){show('quiz');Z={t:'ov',i:0,l:k=='alle'?shuf([...shuf(l).slice(0,12).map(mk),...shuf(ART).slice(0,3).map(fq)]):shuf(l).slice(0,99).map(mk)};render()}
+function startRep(){show('quiz');const l=forfalt().slice(0,20);if(!l.length){const nx=Object.keys(S.rep).filter(finnes).map(k=>S.rep[k][1]-idag()).sort((a,b)=>a-b);box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>Ingenting å repetere i dag</h2><p style="margin-top:12px">${nx.length?`${nx.length} ${nx.length==1?'svar venter':'svar venter'}. ${nx[0]==1?'De første kommer i morgen.':`De første kommer om ${nx[0]} dager.`}`:'Når du svarer feil på et spørsmål eller en art, kommer det tilbake her etter 1, 3 og 7 dager.'}</p><div class="nav"><button class="go" id="om">Øv på noe nytt</button></div>`;$('om').onclick=pickCat;return}
+ Z={t:'rep',i:0,l:shuf(l).map(k=>k.startsWith('a:')?fq(ANAVN[k.slice(2)]):mk(Q[k]))};render()}
+const NF=8; /* fotospørsmål i tentamen, tatt av kvoten for arter */
+function startEks(){show('quiz');Z={t:'eks',i:0,til:Date.now()+3e6,l:shuf([...Object.keys(KV).flatMap(k=>shuf(Q.filter(q=>q.c==k)).slice(0,KV[k]-(k=='a'?NF:0))).map(mk),...shuf(ART).slice(0,NF).map(fq)])};clock();render()}
+function clock(){clearInterval(timer);timer=setInterval(()=>{if(!Z||Z.t!='eks'||Z.done)return clearInterval(timer);const s=Math.max(0,Math.round((Z.til-Date.now())/1000)),el=$('klokke');if(el)el.textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;if(!s)lever()},500)}
+function render(){const it=Z.l[Z.i],q=qof(it),eks=Z.t=='eks',sv=it.a!=null,n=Z.l.length;
+ const igjen=Z.l.filter(x=>x.a==null).length;
+ box.innerHTML=`<div class="top"><button data-home>Avslutt</button><span>${Z.i+1} av ${n}</span>${eks?'<span id="klokke" aria-label="Tid igjen"></span>':''}</div><div class="bar"><i style="width:${(Z.i+1)/n*100}%"></i></div><p class="mut">${eks?'':CAT[q.c]}</p><h2 class="q">${esc(q.q)}</h2>${q.img?fbilde(q.img):''}${it.h&&q.img&&!sv?`<p class="tips" role="status">Se etter: ${esc(tips(ANAVN[it.id.slice(2)]))}</p>`:''}<div class="opts">${it.ord.map(o=>`<button data-o="${o}" class="${it.kutt==o&&!sv?'kutt ':''}${eks?(it.a==o?'pick':''):sv?(o==0?'r':it.a==o?'w':''):''}" ${eks?`aria-pressed="${it.a==o}"`:sv||it.kutt==o?'disabled':''}>${esc(q.o[o])}</button>`).join('')}</div>${!eks&&!sv&&!it.kutt?`<button class="hk" id="hk">${q.img&&!it.h?'Hint: hva skal jeg se etter?':'Hint: fjern ett galt svar'}</button>`:''}${!eks&&sv?`<div class="ex" role="status"><b class="${it.a?'v-bad':'v-ok'}">${it.a?'Feil. Riktig svar: '+esc(q.o[0]):it.h?'Riktig, med hint. Du får det igjen i morgen.':'Riktig'}</b><p>${esc(q.e)}</p><p class="src">${q.img?fkilde(q.img):esc(q.s)}</p></div>`:''}<div class="nav">${eks&&Z.i?'<button id="forr">Forrige</button>':''}${eks||sv?(Z.i<n-1?`<button id="nest" class="${eks&&!sv?'':'go'}">Neste</button>`:`<button id="nest" class="go">${eks?(Z.sure&&igjen?`Lever med ${igjen} ubesvarte`:'Lever'):'Fullfør'}</button>`):''}</div>`;
+ box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{it.a=+b.dataset.o;Z.sure=0;if(!eks)mark(it.id,it.a==0,it.h);render();$('nest').focus({preventScroll:true});if(!eks)$('nest').scrollIntoView({block:'nearest'})});
+ if($('hk'))$('hk').onclick=()=>{if(q.img&&!it.h)it.h=1;else{it.h=2;it.kutt=en([1,2])}render()};
+ if($('forr'))$('forr').onclick=()=>{Z.i--;Z.sure=0;render()};
+ if($('nest'))$('nest').onclick=()=>{if(Z.i<n-1){Z.i++;render();scrollTo(0,0)}else if(eks&&igjen&&!Z.sure){Z.sure=1;Z.i=Z.l.findIndex(x=>x.a==null);if(Z.i==n-1)render();else{render();const p=document.createElement('p');p.className='ex';p.textContent=`Du har ${igjen} ubesvarte spørsmål. Dette er det første.`;box.append(p);Z.sure=0}}else lever()}}
+function lever(){Z.done=1;clearInterval(timer);const eks=Z.t=='eks',r=Z.l.filter(x=>x.a===0).length,n=Z.l.length,f=Z.l.filter(x=>x.a!==0);if(eks){Z.l.forEach(x=>mark(x.id,x.a===0));S.eks=Math.max(S.eks,r);save()}
+ const kat=Object.entries(CAT).map(([k,t])=>{const l=Z.l.filter(x=>qof(x).c==k);return l.length?`<dt>${t}</dt><dd>${l.filter(x=>x.a===0).length} av ${l.length}</dd>`:''}).join('');
+ box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>${eks?(r>=40?'Bestått':'Ikke bestått denne gangen'):'Økten er ferdig'}</h2><p class="big">${r} av ${n}</p>${eks?'<p class="mut">Du trenger 40 riktige av 50.</p>':(m=>m?`<p class="mut">${m} av de riktige var med hint.</p>`:'')(Z.l.filter(x=>x.a===0&&x.h).length)}<dl class="facts" style="margin-top:16px">${kat}</dl>${f.length?`<div class="rev"><h3>Dette bør du repetere</h3><p class="mut">Disse kommer tilbake i Dagens repetisjon i morgen.</p>${f.map(x=>{const q=qof(x);return`<div><b>${esc(q.q)}</b>${q.img?fbilde(q.img,'foto lite'):''}<span class="v-ok">${esc(q.o[0])}</span>${x.a>0?`<span class="v-bad">Du svarte: ${esc(q.o[x.a])}</span>`:''}<span class="mut">${esc(q.e)}</span>${q.img?`<span class="src">${fkilde(q.img)}</span>`:''}</div>`}).join('')}</div>`:''}<div class="nav"><button class="go" id="om">${eks?'Ny tentamen':'Øv mer'}</button></div>`;
+ const rf=Z.l.filter(x=>x.f&&x.a===0);if(eks&&rf.length){const p=document.createElement('p');p.className='src';p.style.marginTop='18px';p.innerHTML='Øvrige foto i tentamen: '+rf.map(x=>fkilde(x.f).slice(6)).join('. ')+'.';box.append(p)}
+ $('om').onclick=eks?startEks:pickCat;scrollTo(0,0)}
+
+/* ---------- Hvor klar er du? Anslaget er riktige svar per emne, trukket mot ren gjetting når du har svart på lite ---------- */
+function anslag(){const gj=(r,n)=>(r+4/3)/(n+4),em={};let sum=0,tot=0;
+ for(const k in CAT){const l=Q.filter(q=>q.c==k&&q.id in S.sett),r=l.filter(q=>S.sett[q.id]).length,n=l.length;let p=gj(r,n),R1=r,N1=n,A1=Q.filter(q=>q.c==k).length;
+  if(k=='a'){const a=ART.filter(x=>x.n in S.asett),ar=a.filter(x=>S.asett[x.n]).length;p=(p*(KV.a-NF)+gj(ar,a.length)*NF)/KV.a;R1+=ar;N1+=a.length;A1+=ART.length}
+  em[k]={p,r:R1,n:N1,a:A1};sum+=p*KV[k];tot+=N1}
+ return{em,sum:Math.round(sum),tot,nok:tot>=20}}
+function startKlar(){show('quiz');const e=anslag(),d=forfalt().length,sv=Object.keys(CAT).sort((a,b)=>e.em[a].p-e.em[b].p),w=sv[0],ov=k=>()=>startOv(k,Q.filter(q=>q.c==k).sort((a,b)=>(a.id in S.sett?1+S.sett[a.id]:R())-(b.id in S.sett?1+S.sett[b.id]:R())).slice(0,15));
+ const gj=[];if(d)gj.push([`Dagens repetisjon`,`${d} ${d==1?'svar er klart':'svar er klare'} for ny runde.`,startRep]);
+ gj.push([CAT[w],e.em[w].n?`Svakeste emne nå. Nye og feil spørsmål først.`:'Du har ikke svart på noe her ennå.',ov(w)]);
+ const sp=[['sikt','I siktet',startSikt],['sok','Ettersøk',startSok],['hagle','Haglejakt',startHagle],['art','Hvilken art er det?',startArt],['forv','Forvekslingsarter',startForv]].sort((a,b)=>(S[a[0]]||0)-(S[b[0]]||0))[0];
+ if(e.nok&&e.sum>=36)gj.push(['Tentamen','Du ligger nær kravet. Prøv deg på tid.',startEks]);
+ if((S[sp[0]]||0)<90)gj.push([sp[1],S[sp[0]]?`Beste runde er ${S[sp[0]]} %.`:'Ikke prøvd ennå.',sp[2]]);
+ box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>Hvor klar er du?</h2>${e.nok?`<p class="big">${e.sum} av 50</p><p>${e.sum>=43?'Du ligger godt over kravet på 40.':e.sum>=40?'Du ligger rundt kravet på 40, så litt margin er lurt.':'Kravet er 40. Emnene øverst i lista gir mest å hente.'}</p><p class="mut" style="margin-top:6px">Dette er et anslag ut fra siste svar på ${e.tot} spørsmål og arter. Det blir sikrere jo flere du svarer på.</p>`:`<p style="margin-top:12px">Svar på minst 20 spørsmål eller arter, så får du et anslag for tentamen. Du har svart på ${e.tot}.</p>`}
+ <h3 style="margin-top:26px">Gjør dette i dag</h3><div class="modes">${gj.slice(0,3).map((g,i)=>`<button data-g="${i}" class="${i?'':'go'}"><b>${g[0]}</b><span>${g[1]}</span></button>`).join('')}</div>
+ <h3>Emnene, svakest først</h3><div class="emner">${sv.map(k=>{const m=e.em[k],p=m.n?Math.round(m.r/m.n*100):0;return`<div><b>${CAT[k]}</b><span>${m.n?p+' % riktig':'Ikke prøvd'}</span><div class="bar"><i style="width:${p}%"></i></div><span class="mut">${m.n} av ${m.a} prøvd. Teller ${KV[k]} av 50 i tentamen her.</span></div>`}).join('')}</div>`;
+ box.querySelectorAll('[data-g]').forEach(b=>b.onclick=gj[b.dataset.g][2])}
+
+/* ---------- Forvekslingsarter: to foto, trykk på riktig ---------- */
+let Fv=null;const FVN=10;
+function startForv(){const d=new Set(forfalt());Fv={i:0,r:0,log:[],l:shuf(PAR).sort((a,b)=>[b[0],b[1]].some(n=>d.has('a:'+n))-[a[0],a[1]].some(n=>d.has('a:'+n))).slice(0,FVN)};show('quiz');nyForv()}
+const ublandet=(a,mot)=>{const l=a.p.filter(k=>!['brunnakke-2','laksand-2','kolle-2'].includes(k)&&k!=sistF[a.n]);return sistF[a.n]=en(l.length?l:[a.k])};
+function nyForv(){const p=Fv.p=Fv.l[Fv.i],s=R()<.5?0:1;Fv.s=s;Fv.sv=null;Fv.h=0;Fv.v=shuf([0,1]).map(i=>({n:p[i],k:ublandet(ANAVN[p[i]])}));rForv()}
+function rForv(){const p=Fv.p,m=p[Fv.s],sv=Fv.sv!=null,ok=sv&&Fv.v[Fv.sv].n==m;
+ box.innerHTML=`<div class="top"><button data-home>Avslutt</button><span>${Fv.i+1} av ${FVN}</span><span>${km(Fv.r)} poeng</span></div><p class="mut">Trykk på riktig bilde</p><h2 class="q" style="margin-bottom:12px">${m}</h2>${Fv.h&&!sv?`<p class="tips" role="status">${p[2]}</p>`:''}<div class="par">${Fv.v.map((v,i)=>`<button data-v="${i}" ${sv?'disabled':''} class="${sv?(v.n==m?'r':i==Fv.sv?'w':''):''}" aria-label="Bilde ${i+1}${sv?', '+v.n:''}"><img src="foto-${v.k}.jpg" alt=""><span>${sv?v.n:'Bilde '+(i+1)}</span></button>`).join('')}</div>${sv||Fv.h?'':'<button class="hk" id="hk">Hint: hva er forskjellen?</button>'}${sv?`<div class="ex" role="status"><b class="${ok?'v-ok':'v-bad'}">${ok?(Fv.h?'Riktig, med hint':'Riktig'):'Feil bilde'}</b><p>${p[2]}</p>${Fv.v.map(v=>NB[v.k]?`<p class="mut">${v.n}: ${NB[v.k]}</p>`:'').join('')}<p class="src">${Fv.v.map(v=>fkilde(v.k)).join('<br>')}</p></div><div class="nav"><button class="go" id="nest">${Fv.i<FVN-1?'Neste':'Se resultatet'}</button></div>`:''}`;
+ box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{Fv.sv=+b.dataset.v;const g=Fv.v[Fv.sv].n==m;if(g)Fv.r+=Fv.h?.5:1;Fv.log.push([m,g,p]);markA(m,g,Fv.h);rForv();$('nest').focus({preventScroll:true});$('nest').scrollIntoView({block:'nearest'})});
+ if($('hk'))$('hk').onclick=()=>{Fv.h=1;rForv();scrollTo(0,0)};
+ if($('nest'))$('nest').onclick=()=>{if(++Fv.i<FVN){nyForv();scrollTo(0,0)}else{const q=Math.round(Fv.r/FVN*100),ny=q>(S.forv||0);S.forv=Math.max(S.forv||0,q);save();const f=Fv.log.filter(l=>!l[1]);box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>Runden er ferdig</h2><p class="big">${km(Fv.r)} av ${FVN}</p>${ny?'<p>Dette er din beste runde.</p>':''}${f.length?`<div class="rev"><h3>Se en gang til på disse</h3>${f.map(l=>`<div><b>${l[2][0]} og ${l[2][1]}</b><span class="mut">${l[2][2]}</span></div>`).join('')}</div>`:''}<div class="nav"><button class="go" id="om">Ny runde</button></div>`;$('om').onclick=startForv;scrollTo(0,0)}}}
+
+/* ---------- Jakttid. [art, fra, til] som MMDD, hovedregel for landet ---------- */
+const T=[['Elg',925,1223],['Hjort',901,1223],['Voksen rådyrbukk',810,1223],['Rådyrgeit',925,1223],['Rådyrkalv',925,1223],['Villrein',820,930],['Hare (Sør-Norge)',910,228],['Rødrev',715,415],['Grevling',821,131],['Mår',1101,315],['Ekorn',1101,315],['Bever',1001,430],['Storfugl',910,1223],['Orrfugl',910,1223],['Jerpe',910,1223],['Lirype (Sør-Norge)',910,228],['Grågås',810,1223],['Kanadagås',810,1223],['Ringdue',821,1223],['Stokkand',821,1223],['Kråke',715,331],['Skjære',810,228],['Fasan',1001,1223]];
+const MN=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+const ds=m=>`${m%100}. ${MN[(m/100|0)-1]}`,inn=(m,a,b)=>!(m>=1224&&m<=1231)&&(a<=b?m>=a&&m<=b:m>=a||m<=b);
+let J=null;
+function nyTid(){let a,m;do{a=T[R()*T.length|0];let d;if(R()<.65){const e=a[1+(R()*2|0)];d=new Date(2027,(e/100|0)-1,e%100+(R()*31|0)-15)}else d=new Date(2027,R()*12|0,1+R()*28|0);m=(d.getMonth()+1)*100+d.getDate()}while(m>=320&&m<=426||J.f&&J.f==a[0]);J.f=a[0];J.a=a;J.d=m}
+function startTid(){show('quiz');J={r:0,w:0,til:0,fb:''};box.innerHTML=`<div class="top"><button data-home>Avslutt</button></div><h2>Er det jakttid?</h2><p style="margin:12px 0">Du får en art og en dato. Svar så mange du klarer på 60 sekunder.</p><p class="mut">Tidene er de ordinære hovedreglene. Lokale regler kan gi kortere eller lengre jakttid, og elg, hjort, rådyr og bever må være åpnet for jakt i kommunen.</p><div class="nav"><button class="go" id="tstart">Start</button></div>`;
+ $('tstart').onclick=()=>{J.til=Date.now()+6e4;nyTid();rTid();clearInterval(timer);timer=setInterval(()=>{if(!J||!$('t-k'))return clearInterval(timer);const s=Math.ceil((J.til-Date.now())/1000);if(s<=0){clearInterval(timer);sluttTid()}else $('t-k').textContent=s+' sek'},250)}}
+function rTid(){box.innerHTML=`<div class="top"><button data-home>Avslutt</button><span id="t-k"></span><span>${km(J.r)} poeng</span></div><p class="art">${J.a[0]}</p><p class="date">${ds(J.d)}</p><div class="two"><button id="t-ja">Jakttid</button><button id="t-nei">Ikke jakttid</button></div><button class="hk" id="hk">Hint: når starter jakta?</button><p id="t-fb" role="status">${J.fb}</p>`;$('hk').onclick=()=>{J.h=1;$('hk').outerHTML=`<p class="tips" style="margin:12px 0 0">Jakta starter ${ds(J.a[1])}.</p>`};
+ $('t-k').textContent=Math.max(0,Math.ceil((J.til-Date.now())/1000))+' sek';const sv=v=>{const ok=inn(J.d,J.a[1],J.a[2])==v,jul=J.d>=1224&&J.d<=1231;ok?(J.r+=J.h?.5:1):J.w++;J.h=0;J.fb=`<b class="${ok?'v-ok':'v-bad'}">${ok?'Riktig.':'Feil.'}</b> ${J.a[0]}: ${ds(J.a[1])} til ${ds(J.a[2])}.${jul?' All jakt er forbudt 24. til 31. desember.':''}`;nyTid();rTid()};$('t-ja').onclick=()=>sv(true);$('t-nei').onclick=()=>sv(false)}
+function sluttTid(){const p=Math.max(0,J.r-J.w),ny=p>S.tid;S.tid=Math.max(S.tid,p);save();box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>Tiden er ute</h2><p class="big">${km(p)}</p><p>${km(J.r)} poeng minus ${J.w} feil.${ny?' Det er din beste runde.':''}</p><div class="nav"><button class="go" id="om">Prøv igjen</button></div><div class="rev"><h3>Jakttidene i spillet</h3><dl class="facts">${T.map(a=>`<dt>${a[0]}</dt><dd>${ds(a[1])} til ${ds(a[2])}</dd>`).join('')}</dl></div>`;$('om').onclick=startTid}
+
+/* ---------- Felles flate for ettersøk, arter og hagle ---------- */
+const fc=$('fc'),fx=fc.getContext('2d');let F=null,fr=0,fl=0;
+function felt(o){cancelAnimationFrame(fr);F=o;show('felt');$('fsheet').classList.remove('on');fmsg('');fd=null;fhint(null);fl=performance.now();fr=requestAnimationFrame(floop)}
+function floop(n){if(!F||mode!='felt')return;const dt=Math.min(.05,(n-fl)/1000);fl=n;F.step&&F.step(dt);if(!F)return;fdraw();fr=requestAnimationFrame(floop)}
+function fdraw(){if(!F||!F.draw||!fc.clientWidth)return;const[w,h]=fit(fc,fx);fx.fillStyle='#050b09';fx.fillRect(0,0,w,h);fx.save();F.draw(fx,w,h);fx.restore()}
+const fhud=(a,b)=>{$('f-t').textContent=a;$('f-s').textContent=b};
+const fmsg=t=>{$('fmsg').textContent=t;$('fmsg').hidden=!t};
+const fctl=(h,c='')=>{$('fctl').className='ctl '+c;$('fctl').innerHTML=h};
+function fsh(h,on){$('fsheetin').innerHTML=h;$('fsheet').classList.add('on');$('fsheet').scrollTop=0;const b=$('fsheetin').querySelector('.go');if(b){b.onclick=on;b.focus({preventScroll:true})}}
+const fhide=()=>$('fsheet').classList.remove('on');
+/* Spørsmål i arket. o[0] er riktig. */
+function fask(q,o,ex,src,cb){let hb=0;fctl('');fhint(null);fsh(`<h2>${q}</h2><div class="opts">${shuf([0,1,2]).map(i=>`<button data-i="${i}">${o[i]}</button>`).join('')}</div><div id="fex" role="status"><button class="hk" id="fk">Hint: fjern ett galt svar</button></div>`);
+ $('fk').onclick=()=>{hb=1;const v=en([1,2]),b=$('fsheetin').querySelector(`[data-i="${v}"]`);b.disabled=true;b.classList.add('kutt');$('fk').remove()};
+ const bs=[...$('fsheetin').querySelectorAll('[data-i]')];bs.forEach(b=>b.onclick=()=>{const ok=b.dataset.i=='0';bs.forEach(x=>{x.disabled=true;if(x.dataset.i=='0')x.className='r'});if(!ok)b.className='w';
+  $('fex').innerHTML=`<div class="ex"><b class="${ok?'v-ok':'v-bad'}">${ok?'Riktig':'Feil valg'}</b><p>${ex}</p><p class="src">${src}</p></div><button class="go" style="width:100%;margin-top:14px">Videre</button>`;const g=$('fex').querySelector('.go');g.onclick=()=>cb(ok&&hb?.5:ok);g.focus({preventScroll:true});g.scrollIntoView({block:'nearest'})})}
+function fslutt(p,key,txt,log,igjen){const ny=p>(S[key]||0);S[key]=Math.max(S[key]||0,p);save();fctl('');fmsg('');fsh(`<h2>Runden er ferdig</h2><p class="big">${p} %</p><p>${txt}${ny?' Dette er din beste runde.':''}</p><dl class="facts">${log.map(l=>`<dt>${l[0]}</dt><dd class="${l[2]?'v-ok':'v-bad'}">${l[1]}</dd>`).join('')}</dl><button class="go">Ny runde</button><button data-home>Til forsiden</button>`,igjen)}
+let fd=null,fdId=null;const fhint=f=>{$('fhint').hidden=!f;$('fhint').textContent='Hint';if(f)trykk($('fhint'),f)};
+fc.onpointerdown=e=>{if(!F||$('fsheet').classList.contains('on')||fd)return;fdId=e.pointerId;fd=[e.clientX,e.clientY];try{fc.setPointerCapture(e.pointerId)}catch{}const r=fc.getBoundingClientRect();F.tap&&F.tap(e.clientX-r.left,e.clientY-r.top)};
+fc.onpointermove=e=>{if(!fd||!F||e.pointerId!=fdId)return;F.drag&&F.drag(e.clientX-fd[0],e.clientY-fd[1]);fd=[e.clientX,e.clientY]};
+fc.onpointerup=fc.onpointercancel=e=>{if(e.pointerId==fdId)fd=null};
+$('snd2').onclick=()=>{$('snd').click();$('snd2').textContent=$('snd').textContent;$('snd2').setAttribute('aria-pressed',sound)};
+
+/* ---------- Artskunnskap med foto ---------- */
+
+function bein(c,xs,y,w,col,h=0){c.fillStyle=col;for(const x of xs){c.beginPath();c.moveTo(x-w,y);c.lineTo(x+w,y);c.lineTo(x+w*.6,0);c.lineTo(x+w*1.3,0);c.lineTo(x-w*.6,0);c.fill()}}
+/* [navn, forvekslingsarter, kjennetegn, jaktstatus, foto] */
+const J1='Jaktbar fra 10. september til 23. desember.',J2='Jaktbar fra 21. august til 23. desember.';
+const ART=[
+['Stokkand, hann',['Laksand, hann','Brunnakke, hann'],'Grønt hode, gult nebb, hvit halsring og brunt bryst. Blått vingespeil, som ikke alltid synes.',J2,'stokkand'],
+['Stokkand, hunn',['Krikkand, hunn','Brunnakke, hunn'],'Brunspraglet over det hele, med blått vingespeil.',J2,'stokkand-hunn'],
+['Krikkand, hann',['Stokkand, hann','Brunnakke, hann'],'Den minste gressanda. Rødbrunt hode med bredt, grønt felt og gulhvit flekk ved stjerten.',J2,'krikkand'],
+['Brunnakke, hann',['Krikkand, hann','Toppand, hann'],'Kastanjebrunt hode med kremgul panne og lite, blågrått nebb.',J2,'brunnakke'],
+['Kvinand, hann',['Toppand, hann','Laksand, hann'],'Mørkt, trekantet hode med rund, hvit flekk ved nebbet. Gult øye.',J1,'kvinand'],
+['Toppand, hann',['Kvinand, hann','Ærfugl, hann'],'Svart med hvite sider, og en hengende topp i nakken. Gult øye.',J1,'toppand'],
+['Ærfugl, hann',['Kvinand, hann','Laksand, hann'],'Stor dykkand. Hvit rygg, svart buk, svart hette og kileformet hode.','Bare hanner kan jaktes, 1. oktober til 30. november i noen fylker på Østlandet og Sørlandet.','aerfugl'],
+['Laksand, hann',['Stokkand, hann','Kvinand, hann'],'Mørkegrønt hode og lys kropp. Langt, smalt og rødt nebb med krok.',J1,'laksand'],
+['Grågås',['Kortnebbgås','Kanadagås'],'Stor og gråbrun med kraftig, oransje nebb.','Jaktbar fra 10. august til 23. desember, med egne regler i deler av Nord-Norge.','gragas'],
+['Kortnebbgås',['Grågås','Kanadagås'],'Mindre enn grågås. Mørkt hode og kort, mørkt nebb med rosa bånd.','Jaktbar. Møter oss mest på trekk om høsten.','kortnebbgas'],
+['Kanadagås',['Hvitkinngås','Grågås'],'Vår største gås. Svart hals og hode med hvit flekk på kinnet, og brun kropp.','Jaktbar fra 10. august til 23. desember.','kanadagas'],
+['Hvitkinngås',['Kanadagås','Kortnebbgås'],'Nesten hele ansiktet er hvitt. Svart hals og bryst, og grå kropp.','Har egne regler. Sjekk jakttidsforskriften før du jakter på den.','hvitkinngas'],
+['Storfugl, tiur',['Orrfugl, orrhane','Ravn'],'Svært stor og mørk, med vifteformet stjert, lyst nebb og grønnskimrende bryst.',J1,'tiur'],
+['Storfugl, røy',['Orrfugl, orrhøne','Jerpe'],'Brunspraglet med rustrødt bryst og avrundet stjert. Klart større enn orrhøna.',J1,'roy'],
+['Orrfugl, orrhane',['Storfugl, tiur','Svartand'],'Blåsvart med lyreformet stjert, hvitt under stjerten og hvitt vingebånd.',J1,'orrhane'],
+['Orrfugl, orrhøne',['Storfugl, røy','Lirype, vinter'],'Gråbrun og tett båndet, uten rustrødt bryst. Stjerten er svakt kløftet.',J1,'orrhone'],
+['Jerpe',['Orrfugl, orrhøne','Storfugl, røy'],'Liten skogsfugl. Gråbrun rygg, spraglete bryst og svart bånd ytterst i stjerten. Hannen har svart strupe.',J1,'jerpe'],
+['Lirype, vinter',['Fjellrype, vinter','Jerpe'],'Hvit med svart stjert, og ingen svart strek mellom nebb og øye.','Jaktbar fra 10. september, i Sør-Norge ut februar.','lirype'],
+['Fjellrype, vinter',['Lirype, vinter','Skogdue'],'Hvit med svart stjert. Steggen har en svart strek fra nebbet til øyet.','Jaktbar fra 10. september, i Sør-Norge ut februar.','fjellrype'],
+['Ringdue',['Skogdue','Nøtteskrike'],'Stor due med hvit flekk på halsen og hvitt bånd på vingen.','Jaktbar fra 21. august til 23. desember, men fredet i Finnmark og Troms.','ringdue'],
+['Skogdue',['Ringdue','Kaie'],'Mindre enn ringdua. Grønn glans på halsen, mørkt øye og ikke noe hvitt på hals eller vinge.','Fredet.','skogdue'],
+['Kråke',['Ravn','Kaie'],'Grå kropp med svart hode, svarte vinger og svart stjert.','Jaktbar fra 15. juli til 31. mars.','krake'],
+['Ravn',['Kråke','Kaie'],'Stor og helt svart, med kraftig nebb og skjegg på strupen.','Jaktbar fra 10. august til 28. februar i det meste av landet.','ravn'],
+['Kaie',['Kråke','Ravn'],'Liten kråkefugl med grå nakke og lyst øye.','Fredet.','kaie'],
+['Skjære',['Kråke','Nøtteskrike'],'Svart og hvit med svært lang stjert.','Jaktbar fra 10. august til 28. februar.','skjaere'],
+['Nøtteskrike',['Skjære','Ringdue'],'Rødbrun med et tydelig blått felt på vingen.','Jaktbar fra 10. august til 28. februar.','notteskrike'],
+['Vipe',['Skogdue','Rugde'],'Svart og hvit med lang, tynn fjærtopp i nakken.','Fredet.','vipe'],
+['Rugde',['Vipe','Jerpe'],'Rund og rustbrun med svært langt, rett nebb.','Jaktbar.','rugde'],
+['Hjort, kolle',['Rådyr, geit','Elg, ku'],'Rødbrun og slank, med langt hode og liten hale i et lyst speil.','Jaktbar fra 1. september til 23. desember.','kolle'],
+['Rådyr, geit',['Hjort, kolle','Villrein'],'Lite hjortedyr med stort, hvitt akterspeil og svart snute. Geita har ikke gevir.','Jaktbar fra 25. september til 23. desember.','geit'],
+['Elg, ku',['Hjort, kolle','Villrein'],'Svært stor. Høy manke, lang og bøyd mule og lyse bein. Kua har ikke gevir.','Jaktbar fra 25. september til 23. desember som hovedregel.','elgku'],
+['Villrein',['Rådyr, geit','Hjort, kolle'],'Gråbrun kropp med lys hals og manke, og hvit bakende. Både bukk og simle har vanligvis gevir.','Jaktbar fra 20. august til 30. september.','rein'],
+['Rødrev',['Gaupe','Jerv'],'Rødbrun med lang, busket hale, som ofte har hvit tupp.','Jaktbar fra 15. juli til 15. april.','rev'],
+['Hare',['Rødrev','Grevling'],'Lange ører med svarte tupper og kraftige bakbein. Skogharen blir vanligvis hvit om vinteren.','Jaktbar fra 10. september, i Sør-Norge ut februar.','hare'],
+['Grevling',['Jerv','Hare'],'Lavbeint og grå, med hvitt hode og svart strek gjennom øyet.','Jaktbar fra 21. august til 31. januar.','grevling'],
+['Gaupe',['Rødrev','Jerv'],'Høybeint katt med øretuster og kort hale med svart tupp.','Kvotejakt fra 1. februar til 31. mars, bare der jakt er åpnet.','gaupe'],
+['Jerv',['Grevling','Gaupe'],'Mørkebrun og kraftig, med busket hale og en lys stripe langs siden.','Fredet. Den kan bare felles med lisens eller egen tillatelse.','jerv'],
+['Hjort, bukk',['Villrein','Elg, okse'],'Stort, greinet gevir med runde takker, rødbrun kropp og lyst akterspeil.','Jaktbar fra 1. september til 23. desember.','hjortebukk'],
+['Rådyr, bukk',['Hjort, bukk','Dåhjort, bukk'],'Lite hjortedyr med korte, enkle gevirstenger.','Voksen bukk er jaktbar fra 10. august til 23. desember.','rabukk'],
+['Mår',['Villmink','Oter'],'Brun med gulaktig strupeflekk, store ører og lang, busket hale.','Jaktbar fra 1. november til 15. mars.','mar'],
+['Villmink',['Mår','Oter'],'Liten og mørkebrun, ofte med litt hvitt på haka. Holder til ved vann og mangler mårens gule strupe.','Fremmed art. Jaktbar hele året, utenom jaktforbudet i jul og påske.','mink'],
+['Oter',['Villmink','Bever'],'Mye større enn minken, med lys strupe, bred snute og lang, tykk hale.','Fredet.','oter'],
+['Bever',['Oter','Grevling'],'Stor gnager ved vann, med kraftig hode, små ører og flat, skjellet hale.','Jaktbar fra 1. oktober til 30. april der kommunen har åpnet for jakt.','bever'],
+['Villsvin',['Grevling','Bever'],'Kraftig forkropp, grov bust, lang snute og store, opprette ører.','Jaktbar hele året, utenom jaktforbudet i jul og påske. Sugge med unger er fredet.','villsvin'],
+ ["Krikkand, hunn",["Stokkand, hunn", "Brunnakke, hunn"],"Svært liten og brunspraglet, med lite, mørkt nebb og grønt vingespeil.",J2,"krikkand-hunn"],
+ ["Brunnakke, hunn",["Stokkand, hunn", "Krikkand, hunn"],"Jevnt rødbrun med rundt hode, hvit buk og lite, blågrått nebb med svart tupp.",J2,"brunnakke-hunn"],
+ ["Kvinand, hunn",["Toppand, hunn", "Laksand, hunn"],"Sjokoladebrunt hode, lyst øye, hvit halsring og grå kropp.",J1,"kvinand-hunn"],
+ ["Toppand, hunn",["Kvinand, hunn", "Ærfugl, hunn"],"Mørkebrun med gult øye, blågrått nebb og bare antydning til topp i nakken.",J1,"toppand-hunn"],
+ ["Ærfugl, hunn",["Stokkand, hunn", "Toppand, hunn"],"Stor og brun med tette, mørke tverrbånd og kileformet hode.","Fredet. Bare hannen kan jaktes, og bare i noen fylker.","aerfugl-hunn"],
+ ["Laksand, hunn",["Kvinand, hunn", "Ærfugl, hunn"],"Rustbrunt hode med bustete nakke, hvit hake, grå kropp og langt, rødt nebb.",J1,"laksand-hunn"],
+ ["Lirype, høst",["Fjellrype, sommer", "Orrfugl, orrhøne"],"Rødbrun kropp med hvite vinger, som synes godt når den flyr. Svart stjert.","Jaktbar fra 10. september, i Sør-Norge ut februar.","lirype-host"],
+ ["Fjellrype, sommer",["Lirype, høst", "Jerpe"],"Grå og fint vatret på ryggen, med hvite vinger og hvit buk. Holder til i steinete terreng høyt til fjells.","Jaktbar fra 10. september, i Sør-Norge ut februar.","fjellrype-host"],
+ ["Elg, okse",["Hjort, bukk", "Villrein"],"Svært stor og mørk, med høy manke, bred mule og skjegg under haka. Geviret kan være skovlformet eller ha stenger.","Jaktbar fra 25. september til 23. desember som hovedregel.","elgokse"]
+].map(a=>({n:a[0],o:a[1],f:a[2],j:a[3],k:a[4]}));
+/* nøkkel: [filnavn på Wikimedia Commons, fotograf, lisens, bredde, høyde]. Bildene heter foto-<nøkkel>.jpg og er beskåret. */
+const FOTO={"stokkand":["Mallard_drake_(anas_platyrhynchos).JPG","Charles J. Sharp","CC BY-SA 3.0",956,636],
+"stokkand-hunn":["Anas_platyrhynchos_(Mallard)_female_swimming_1.jpg","PumpkinSky","CC BY-SA 4.0",956,728],
+"krikkand":["Eurasian_teal_(Anas_crecca_crecca)_male_Qingshui.jpg","Charles J. Sharp","CC BY-SA 4.0",956,636],
+"brunnakke":["Eurasian_wigeon_in_Sakai,_Osaka,_February_2016.jpg","Laitche","CC BY-SA 4.0",956,636],
+"kvinand":["Common_Goldeneye_(Bucephala_clangula).jpg","sbern (Flickr)","CC BY 2.0",956,655],
+"toppand":["Tufted_Duck_09_05_2025_02.jpg","Alexis Lours","CC BY 4.0",956,636],
+"aerfugl":["Somateria_mollissima_male_5.jpg","Dendroica cerulea","CC BY 2.0",736,736],
+"laksand":["Mergus_merganser_merganser_2078_(5561922560).jpg","Bengt Nyman","CC BY 2.0",956,622],
+"gragas":["Greylag_Goose_-_St_James's_Park,_London_-_Nov_2006.jpg","Diliff","CC BY-SA 3.0",894,736],
+"kortnebbgas":["2019-03-25_Anser_brachyrhynchus,_Killingworth_Lake,_Northumberland_1.jpg","MPF","CC BY-SA 4.0",956,716],
+"kanadagas":["Canada_goose_on_Seedskadee_NWR_(27826185489).jpg","USFWS Mountain-Prairie","offentlig eie",956,728],
+"hvitkinngas":["Barnacle-Goose.jpg","Andreas Trepte","CC BY-SA 2.5",736,736],
+"tiur":["David_Palmer_Capercaillie.jpg","David Palmer","CC BY 2.0",956,636],
+"roy":["Eurasian_Capercaillie_female_RWD.jpg","DickDaniels","CC BY-SA 4.0",956,716],
+"orrhane":["Black_Grouse_Nationalpark_Bayerischer_Wald.jpg","Aconcagua","CC BY-SA 3.0",489,736],
+"orrhone":["Teeri.jpg","Jniemenmaa","CC BY-SA 3.0",796,736],
+"jerpe":["Hazel_Grouse_imported_from_iNaturalist_photo_116195913_on_11_June_2024.jpg","Ilkka Tuunainen","CC BY-SA 4.0",956,716],
+"lirype":["Peuple-Loup_-_2010-03-15_-_Lagopus_lagopus_alba.jpg","Peupleloup","FAL 1.3",460,354],
+"fjellrype":["Lagopus_muta_muta,_male_in_winter_plumage,_Vadsø,_Norway_1.jpg","christoph_moning","CC BY 4.0",956,596],
+"ringdue":["Columba_palumbus_EM1B1397_(27445478998).jpg","Bengt Nyman","CC BY 2.0",956,716],
+"skogdue":["Pigeon_colombin_(Colulmba_oenas),_Parc_de_Woluwe,_Bruxelles_(51921513878).jpg","Frank Vassen","CC BY 2.0",956,691],
+"krake":["Hooded_Crow_(Corvus_cornix)_City_Park,_Skopje,_North_Macedonia.jpg","Chuck Homler, Focus On Wildlife","CC BY-SA 4.0",956,636],
+"ravn":["Raven_looking_left_from_ground.jpg","lwolfartist","CC BY 2.0",956,636],
+"kaie":["Nordic_jackdaw_(52563242448).jpg","hedera.baltica","CC BY-SA 2.0",956,716],
+"skjaere":["Eurasian_magpie_2024_03_03_02.jpg","Alexis Lours","CC BY 4.0",956,636],
+"notteskrike":["Garrulus_glandarius_1_Luc_Viatour.jpg","Luc Viatour","CC BY-SA 3.0",956,652],
+"vipe":["Northern-Lapwing-Vanellus-vanellus.jpg","Andreas Trepte","CC BY-SA 2.5",956,636],
+"rugde":["Waldschnepfe_(scolopax_rusticola)_-_Spiekeroog,_Nationalpark_Niedersächsisches_Wattenmeer.jpg","Stephan Sprinz","CC BY-SA 4.0",956,636],
+"kolle":["Red_deer_(Cervus_elaphus)_hind.jpg","Charles J. Sharp","CC BY-SA 4.0",956,636],
+"hjortebukk":["Cervus_elaphus_Luc_Viatour_6.jpg","Luc Viatour","CC BY-SA 3.0",956,636],
+"geit":["Roe_deer_(Capreolus_capreolus)_female_Cumnor.jpg","Charles J. Sharp","CC BY-SA 4.0",956,636],
+"rabukk":["Roe_deer_(Capreolus_capreolus)_young_male_Cumnor.jpg","Charles J. Sharp","CC BY-SA 4.0",956,636],
+"elgku":["Elk_(Alces_alces_alces)_female_Oppdal.jpg","Charles J. Sharp","CC BY-SA 4.0",956,598],
+"rein":["Reinbukken_på_frisk_grønt_beite._-_panoramio.jpg","Are G Nilsen","CC BY-SA 3.0",956,646],
+"rev":["Red_fox_(Vulpes_vulpes_crucigera)_Skalnate_Pleso_2.jpg","Charles J. Sharp","CC BY-SA 4.0",956,636],
+"hare":["Lepus_timidus_-_Евгений_Егорейченков_-_96446302.jpeg","Евгений Егорейченков","CC BY 4.0",956,636],
+"grevling":["European_badger_(Meles_meles_taxus)_Drenthe.jpg","Charles J. Sharp","CC BY-SA 4.0",956,636],
+"gaupe":["Lynx_Nationalpark_Bayerischer_Wald_01.jpg","Aconcagua","CC BY-SA 3.0",956,639],
+"jerv":["Järv1.jpg","Esquilo","CC BY-SA 3.0",956,596],
+"mar":["Pine_Marten_(48173751702).jpg","caroline legg","CC BY 2.0",956,587],
+"bever":["Beaver_pho34.jpg","Per Harald Olsen","CC BY-SA 3.0",707,550],
+"villsvin":["Wildschwein,_Nähe_Pulverstampftor_(cropped).jpg","Valentin Panzirsch","CC BY-SA 3.0 AT",956,688],
+"mink":["MinkforWiki.jpg","Needsmoreritalin","CC BY-SA 3.0",956,717],
+"oter":["Fischotter,_Lutra_Lutra.JPG","Bernard Landgraf","CC BY-SA 3.0",904,493],
+"brunnakke-hunn":["Eurasian_wigeon_(female)_in_Sakai,_Osaka,_February_2016.jpg","Laitche","CC BY-SA 4.0",956,609],
+"kvinand-hunn":["Bucephala_clangula_female.jpg","Francis C. Franklin","CC BY-SA 3.0",956,716],
+"toppand-hunn":["Tufted_duck_(Aythya_fuligula)_female.JPG","Charles J. Sharp","CC BY-SA 4.0",956,636],
+"toppand-hunn-2":["Tufted_Duck_09_05_2025_01.jpg","Alexis Lours","CC BY 4.0",956,636],
+"aerfugl-hunn":["Common_eider_female_at_Jones_Beach_(04713).jpg","Rhododendrites","CC BY-SA 4.0",956,586],
+"laksand-hunn":["Female_Mergus_merganser_americanus_at_Las_Gallinas_Wildlife_Ponds.jpg","Frank Schulenburg","CC BY-SA 3.0",488,416],
+"krikkand-hunn":["Eurasian_Teal_(Anas_crecca),_Slimbridge.jpg","Charles J. Sharp","CC BY-SA 4.0",696,496],
+"stokkand-2":["Drake_mallard_flight_(cropped).jpg","Dennis G. Jarvis","CC BY-SA 2.0",956,610],
+"stokkand-hunn-2":["Female_Mallard_IMG_1434.jpg","Bengt Nyman","CC BY 2.0",921,736],
+"kortnebbgas-2":["Anser_brachyrhynchus_Nairnshire_2.jpg","Duncan Brown (Cradlehall)","CC BY 2.0",716,356],
+"kanadagas-2":["Canada_goose_(Branta_canadensis),_Lake_Victoria,_Christchurch,_New_Zealand_04.jpg","Michal Klajban","CC BY-SA 4.0",956,712],
+"hvitkinngas-2":["Vitkindad_gås_(Branta_leucopsis)_-_Ystad-2017.jpg","Jonn Leffmann","CC BY 3.0",366,216],
+"gragas-2":["Greylag_Geese_(Anser_anser)_in_flight_Haff_Reimech.jpg","Charles J. Sharp","CC BY-SA 4.0",686,436],
+"tiur-2":["Western_Capercaillie_Spain.jpg","Arturo de Frias Marques","CC BY-SA 3.0",956,636],
+"roy-2":["Tetrao_urogallus_-Bayerischer_Wald,_Europe_-female-8a_(1).jpg","Honza Sterba","CC BY-SA 2.0",956,636],
+"orrhane-2":["Flickr_-_Rainbirder_-_Black_Grouse_(Tetrao_tetrix)_Male.jpg","Steve Garvie","CC BY-SA 2.0",956,636],
+"orrhone-2":["Самка_тетерева.jpg","Artandryuchshenko","CC BY-SA 4.0",616,556],
+"lirype-host":["Lagopus_lagopus_-_adult_(Denali,_2010).jpg","Yathin S Krishnappa","CC BY-SA 3.0",956,636],
+"lirype-2":["Willow_ptarmigan_winter_plumage.png","Colin Canterbury/USFWS","offentlig eie",516,416],
+"fjellrype-host":["Ptarmigan_(summer_plumage)_2.jpg","A S Begbie","CC BY-SA 4.0",956,635],
+"fjellrype-2":["Lagopus_muta_muta,_male_in_winter_plumage,_Vadsø,_Norway_2.jpg","christoph_moning","CC BY 4.0",356,266],
+"ringdue-2":["Common_wood_pigeon.jpg","Astrochamp","CC BY-SA 4.0",956,716],
+"skogdue-2":["2018-03-22_Columba_oenas,_Jesmond_Dene_4.jpg","MPF","CC BY-SA 4.0",956,716],
+"krake-2":["Hooded_crow_(Corvus_cornix_cornix)_in_flight_Kemeri.jpg","Charles J. Sharp","CC BY-SA 4.0",666,466],
+"ravn-2":["Common_Raven_Nationalpark_Bayerischer_Wald_01.jpg","Aconcagua","CC BY-SA 3.0",956,636],
+"rugde-2":["Scolopax_rusticola_-_Doi_Inthanon.jpg","JJ Harrison","CC BY-SA 3.0",956,636],
+"hjortebukk-2":["Red_deer_stag.jpg","Mehmet Karatay","CC BY-SA 3.0",956,662],
+"kolle-2":["Red_deer_(Cervus_elaphus)_hind_with_juvenile.jpg","Charles J. Sharp","CC BY-SA 4.0",956,636],
+"elgokse":["Bigbullmoose.jpg","Donna Dewhurst","offentlig eie",955,736],
+"elgokse-2":["Elk-telemark.jpg","Badzil","CC BY-SA 3.0",956,716],
+"elgku-2":["Alces_alces,_female,_Fokstumyra_naturreservat,_Norway_4.jpg","Bouke ten Cate","CC BY 4.0",956,681],
+"rein-2":["20070818-0001-strolling_reindeer.jpg","Alexandre Buisse","CC BY-SA 3.0",956,634],
+"rev-2":["Red_Fox_(Vulpes_vulpes)_-British_Wildlife_Centre-8.jpg","Keven Law","CC BY-SA 2.0",956,634],
+"hare-2":["Lepus_timidus_-_uusijani_-_197757195_(cropped).jpeg","uusijani","CC0",356,246],
+"hare-3":["Lepus_timidus_-_Diego_González_Dopico_-_491825536.jpeg","Diego González Dopico","CC BY 4.0",636,376],
+"gaupe-2":["Lynx_lynx_poing.jpg","Bernard Landgraf","CC BY-SA 3.0",489,736],
+"jerv-2":["Wolverine_on_rock.jpg","ukjent","offentlig eie",956,632],
+"oter-2":["European_Otter.jpg","Michael Gäbler","CC BY 3.0",636,366],
+"mink-2":["Mink_(Neovison_vison)_Ystad-2017.jpg","Jonn Leffmann","CC BY 3.0",663,736],
+"bever-2":["Eurasian_beaver_(Castor_fiber)_Wizna.jpg","Charles J. Sharp","CC BY-SA 4.0",956,636],
+"geit-2":["Roe_deer_in_woodland,_France.jpg","Clément Bardot","CC BY-SA 4.0",956,574],
+"geit-3":["Female_Roe_Deer_in_Saaremaa.jpg","Avjoska","CC BY 3.0",446,406],
+"kvinand-2":["Bucephala_clangula_male.jpg","Francis C. Franklin","CC BY-SA 3.0",921,736],
+"brunnakke-2":["Mareca_penelope_in_flight_s4.jpg","Alpsdake","CC BY-SA 3.0",956,656],
+"aerfugl-2":["Flickr_-_Rainbirder_-_Eider_drake_(Somateria_mollissima)_in_flight.jpg", "Steve Garvie", "CC BY-SA 2.0", 791, 529],
+"laksand-2":["Mergus_merganser,_female_and_male,_Vaxholm,_Sweden.jpg","Bengt Nyman","CC BY 2.0",956,497]};
+/* Flere foto av samme art har nøkkelen <art>-2, <art>-3. NB er en merknad til ett bestemt foto. */
+for(const a of ART)a.p=[a.k,a.k+'-2',a.k+'-3'].filter(k=>FOTO[k]);
+const NB={'brunnakke-2':'Hunnen er fuglen øverst til høyre.','laksand-2':'Hannen ligger fremst, hunnen bak.','laksand-hunn':'Fuglen på bildet er av den nordamerikanske underarten, som er svært lik.','kolle-2':'Kalven ved siden av har hvite flekker.','hjortebukk-2':'Geviret har bast, slik det har om sommeren.','elgokse-2':'Geviret har bast, slik det har om sommeren.','rabukk':'Geviret har bast, slik det har om våren.','hare-2':'Haren er midt i skiftet mellom vinter- og sommerpels.','hare-3':'Her er harene i vinterpels.','lirype-2':'Fjellrypehøna kan også mangle den svarte streken. Terrenget hjelper: lirypa holder til i bjørke- og vierbeltet.','elgokse':'Bildet er fra Alaska.','mink-2':'Dette er en ung mink.'};
+/* Hint for arter der kjennetegnet ellers ville røpet navnet eller strøket et alternativ */
+const HT={'Storfugl, røy':'Rustrødt bryst, brunspraglet rygg og avrundet stjert.','Kortnebbgås':'Mørkt hode og kort, mørkt nebb med rosa bånd. Rosa bein.','Skogdue':'Grønn glans på halsen og mørkt øye. Ikke noe hvitt på hals eller vinge.','Rådyr, geit':'Lite dyr med hvitt akterspeil, svart snute og hvit hake. Ikke gevir.','Elg, ku':'Svært stor, med høy manke, lang og bøyd mule og lyse bein.','Oter':'Lys strupe, bred snute og lang, tykk hale. Stort dyr ved vann.','Villmink':'Liten og mørkebrun, ofte med litt hvitt på haka. Ingen lys strupeflekk.','Hare':'Lange ører med svarte tupper og kraftige bakbein.','Villrein':'Gråbrun kropp med lys hals og manke, og hvit bakende.','Fjellrype, vinter':'Se nøye på området mellom nebbet og øyet. Er det en svart strek der?','Lirype, vinter':'Se nøye på området mellom nebbet og øyet. Er det en svart strek der?','Hjort, bukk':'Rødbrun kropp, og stort gevir med runde takker.','Rådyr, bukk':'Lite dyr med korte, enkle gevirstenger og svart snute.'};
+const tips=a=>HT[a.n]||a.f;
+const ANAVN=Object.fromEntries(ART.map(a=>[a.n,a])),sistF={};
+const nyFoto=(a,uten)=>{const l=a.p.filter(k=>a.p.length<2||k!=sistF[a.n]&&k!=uten);return sistF[a.n]=en(l.length?l:a.p)};
+/* Forvekslingsarter: [art, art, forskjellen] */
+const PAR=[
+ ['Storfugl, røy','Orrfugl, orrhøne','Røya er klart størst og har rustrødt bryst og avrundet stjert. Orrhøna er jevnt båndet, med svakt kløftet stjert.'],
+ ['Storfugl, tiur','Orrfugl, orrhane','Tiuren er mye større, med lyst nebb og vifteformet stjert. Orrhanen har lyreformet stjert, hvitt vingebånd og mørkt nebb.'],
+ ['Lirype, vinter','Fjellrype, vinter','Fjellrypesteggen har en svart strek fra nebbet til øyet. Den mangler hos lirypa.'],
+ ['Lirype, høst','Fjellrype, sommer','Lirypa er rødbrun. Fjellrypa er grå og fint vatret.'],
+ ['Ringdue','Skogdue','Ringdua har hvit flekk på halsen og hvitt på vingen. Skogdua har ikke noe hvitt, og den er fredet.'],
+ ['Kråke','Ravn','Kråka har grå kropp. Ravnen er helt svart og mye større, med kraftigere nebb.'],
+ ['Ravn','Kaie','Kaia er liten, med grå nakke og lyst øye. Ravnen er stor og helt svart. Kaia er fredet.'],
+ ['Kråke','Kaie','Kråka har grå kropp og svart hode. Kaia er mindre og mørk, med grå nakke og lyst øye. Kaia er fredet.'],
+ ['Grågås','Kortnebbgås','Grågåsa har stort, oransje nebb og lyst hode. Kortnebbgåsa har mørkt hode og kort, mørkt nebb med rosa bånd.'],
+ ['Kanadagås','Hvitkinngås','Kanadagåsa er brun, med hvit flekk på kinnet. Hvitkinngåsa er grå, svart og hvit, med nesten hele ansiktet hvitt.'],
+ ['Kvinand, hann','Toppand, hann','Kvinanda har rund, hvit flekk ved nebbet og hvitt bryst. Toppanda har hengende topp og svart bryst.'],
+ ['Kvinand, hunn','Toppand, hunn','Kvinandhunnen har hvit halsring og grå kropp. Toppandhunnen er mørkebrun over det hele.'],
+ ['Stokkand, hann','Laksand, hann','Begge har grønt hode. Stokkanda har bredt, gult nebb og brunt bryst. Laksanda har smalt, rødt nebb og lys kropp.'],
+ ['Laksand, hunn','Kvinand, hunn','Laksandhunnen har langt, rødt nebb, hvit hake og bustete nakke. Kvinandhunnen har kort, mørkt nebb.'],
+ ['Stokkand, hunn','Brunnakke, hunn','Stokkandhunnen er spraglet, med oransje på nebbet og blått vingespeil. Brunnakkehunnen er jevnere rødbrun, med lite, blågrått nebb.'],
+ ['Stokkand, hunn','Krikkand, hunn','Krikkanda er mye mindre, med lite, mørkt nebb og grønt vingespeil. Stokkanda har oransje på nebbet og blått vingespeil.'],
+ ['Ærfugl, hunn','Stokkand, hunn','Ærfuglhunnen har tette tverrbånd og kileformet hode, og er fredet. Stokkandhunnen har rundt hode og blått vingespeil.'],
+ ['Krikkand, hann','Brunnakke, hann','Krikkanda har bredt, grønt felt på et rødbrunt hode. Brunnakken har kremgul panne.'],
+ ['Hjort, kolle','Rådyr, geit','Kolla er mye større, med langt hode og liten hale. Rådyret har svart snute, hvit hake og ingen synlig hale.'],
+ ['Hjort, kolle','Elg, ku','Elgen har høy manke, bred og bøyd mule og lyse bein. Kolla er slankere, med smalt hode.'],
+ ['Hjort, bukk','Villrein','Hjortebukken er rødbrun. Reinen er grå med lys hals, og geviret buer bakover og opp.'],
+ ['Hjort, bukk','Rådyr, bukk','Hjortebukken har stort gevir med mange takker. Råbukken er liten og har korte stenger.'],
+ ['Mår','Villmink','Måren har gulaktig strupeflekk og store ører. Minken er mørk over det hele, ofte med litt hvitt på haka.'],
+ ['Villmink','Oter','Oteren er mye større, med lys strupe, bred snute og tykk hale. Den er fredet.'],
+ ['Oter','Bever','Beveren er en kraftig gnager med flat, skjellet hale. Oteren er slank, med rund og spiss hale.'],
+ ['Grevling','Jerv','Grevlingen er grå, med svarte og hvite striper i ansiktet. Jerven er mørkebrun med lys stripe langs siden, og den er fredet.']
+];
+const bilder={};const bilde=k=>bilder[k]||(bilder[k]=Object.assign(new Image(),{src:'foto-'+k+'.jpg'}));
+const fkilde=k=>{const f=FOTO[k];return`Foto: <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f[0])}">${esc(f[1])}</a>, ${f[2]}, beskåret`};
+const km=n=>String(n).replace('.',',');
+let Ar=null;
+function startArt(){Ar={n:0,r:0,log:[],l:(()=>{const d=new Set(forfalt()),g=a=>d.has('a:'+a.n)?0:a.n in S.asett?2:1,A=shuf(ART);const f=A.filter(a=>g(a)==0).slice(0,4),u=A.filter(a=>g(a)==1).slice(0,6);return shuf([...f,...u,...A.filter(a=>!f.includes(a)&&!u.includes(a))].slice(0,12)).map(a=>({...a,k:nyFoto(a)}))})()};felt({draw:drawArt,step:dt=>{if(Ar&&Ar.on&&Ar.im&&Ar.im.naturalWidth)Ar.t+=dt}});fhud('Hvilken art er det?','');fctl('');
+ fsh('<h2>Hvilken art er det?</h2><p>Du får se et foto av et dyr eller en fugl i noen sekunder. Kjenn den igjen, og velg riktig art. Svaralternativene er arter som er lette å forveksle.</p><button class="go" id="a1">Kort blikk, 4 sekunder</button><button id="a2">Rolig, uten tidsgrense</button>',()=>{Ar.kort=1;nyArt()});$('a2').onclick=()=>{Ar.kort=0;nyArt()}}
+function nyArt(){const a=Ar.a=Ar.l[Ar.n];Ar.t=0;Ar.on=1;Ar.sv=0;Ar.m=R()<.5?-1:1;Ar.im=bilde(a.k);if(Ar.l[Ar.n+1])bilde(Ar.l[Ar.n+1].k);fhide();fmsg('');fhud('Hvilken art er det?',`${Ar.n+1} av 12, ${km(Ar.r)} poeng`);
+ fctl(shuf([a.n,...a.o]).map(o=>`<button data-a="${o}">${o}</button>`).join(''),'sta');
+ $('fctl').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>svArt(b.dataset.a));
+ Ar.h=0;fhint(()=>{Ar.t=0;if(!Ar.h){Ar.h=1;fmsg('Se etter: '+tips(a));$('fhint').textContent='Fjern ett svar'}else{const b=[...$('fctl').querySelectorAll('[data-a]')].find(b=>b.dataset.a==a.o[R()*2|0]);b.disabled=true;b.style.opacity=.45;b.style.textDecoration='line-through';fhint(null)}})}
+function svArt(v){if(Ar.sv)return;const a=Ar.a,ok=v==a.n;Ar.sv=1;Ar.on=0;markA(a.n,ok,Ar.h);fhint(null);if(ok)Ar.r+=Ar.h?.5:1;Ar.log.push([a.n,ok?(Ar.h?'Riktig med hint':'Riktig'):'Du svarte '+v,ok]);
+ fmsg('');fctl(`<div class="ex" role="status"><b class="${ok?'v-ok':'v-bad'}">${ok?'Riktig: ':'Feil. Dette er '}${a.n}</b><p>${a.f}${NB[a.k]?' '+NB[a.k]:''}</p><p class="mut">${a.j}</p><p class="src">${fkilde(a.k)}</p></div><button class="go" id="an">${Ar.n<11?'Neste':'Se resultatet'}</button>`,'sta');$('an').focus({preventScroll:true});
+ $('an').onclick=()=>{if(++Ar.n<12)nyArt();else fslutt(Math.round(Ar.r/12*100),'art',`Du fikk ${km(Ar.r)} av 12 poeng.`,Ar.log,startArt)}}
+function drawArt(c,w,h){if(!Ar||!Ar.a)return;const im=Ar.im,X=w/2,Y=h/2,ok=im.naturalWidth,iw=im.naturalWidth,ih=im.naturalHeight;
+ if(!ok){c.fillStyle='#b3c9bd';c.textAlign='center';c.font='600 17px Barlow,sans-serif';c.fillText(im.complete?'Bildet kunne ikke lastes. Sjekk nettforbindelsen.':'Henter bildet',X,Y);return}
+ if(!Ar.sv&&Ar.kort&&Ar.t>4){c.fillStyle='#b3c9bd';c.textAlign='center';c.font='600 20px Barlow,sans-serif';c.fillText('Den er borte. Hva så du?',X,Y);return}
+ const k=Math.min(w/iw,h/ih);c.save();c.translate(X,Y);c.scale(k*(Ar.sv?1:Ar.m),k);c.drawImage(im,-iw/2,-ih/2);c.restore();
+ if(Ar.sv)return;
+ if(Ar.kort){c.fillStyle='#ff7a2f';c.fillRect(0,h-4,w*clamp(1-Ar.t/4,0,1),4)}}
+
+/* ---------- Haglejakt ---------- */
+const KM=1650;
+const VF={rype:{b:'#9a6a40',v:'#f6f6f2',h:'#9a6a40',t:'#1d1d1f',m:.4},orr:{b:'#1b2330',v:'#1b2330',s:'#fff',h:'#1b2330',t:'#141821',ly:1,m:.55},and:{b:'#b9b6ab',v:'#8d8a80',s:'#3a52a8',h:'#1f6b45',br:'#6b3a24',t:'#ddd',n:'#d9bb32',m:.56,l:1},ring:{b:'#9aa5ae',v:'#7f8b95',s:'#fff',h:'#7f93a4',hf:1,t:'#4d5860',m:.42},skog:{b:'#8b9dab',v:'#7c8e9d',h:'#6f8698',t:'#4d5860',m:.34},gas:{b:'#a0968a',v:'#847a6e',h:'#a49a8b',t:'#ddd6c8',n:'#e88a34',m:.85,l:1},krake:{b:'#8f9496',v:'#17191b',h:'#17191b',t:'#17191b',m:.47},tiur:{b:'#2b2e33',v:'#4a3326',h:'#2b2e33',br:'#1f4a3c',t:'#1e2024',n:'#d9d3bf',m:.85},vipe:{b:'#f6f7f5',v:'#1c2a26',h:'#1a1f1d',br:'#15201d',t:'#f0f0ec',m:.32}};
+function flyr(c,k,ph){const o=VF[k],f=Math.sin(ph),W=(y,q)=>{c.fillStyle=o.v;c.beginPath();c.moveTo(10,-5);c.quadraticCurveTo(12,-8-30*f*q,-4,-6-38*f*q);c.quadraticCurveTo(-14,-10-16*f*q,-12,-4);c.fill();if(o.s){c.strokeStyle=o.s;c.lineWidth=3;c.beginPath();c.moveTo(9,-6-13*f*q);c.lineTo(-11,-6-14*f*q);c.stroke()}};
+ c.globalAlpha=.75;W(0,.85);c.globalAlpha=1;fl2(c,o.t,o.ly?'M-16,-3C-28,-4 -36,-8 -38,-15C-42,-6 -38,-1 -33,0C-38,2 -42,7 -38,14C-34,8 -26,4 -16,3Z':'M-16,-4L-34,-6L-34,5L-16,3Z');
+ eli(c,0,0,20,8,o.b);if(o.br)eli(c,13,0,8,6.5,o.br);if(o.l)fl2(c,o.h,'M12,-5L28,-7L28,1L12,4Z');if(o.hf)eli(c,17,-3,3,4,'#fff');eli(c,o.l?30:23,-4,5.5,5,o.h);fl2(c,o.n||'#2a2622',o.l?'M34,-6L43,-3L34,-1Z':'M27,-6L32,-3L27,-2Z');eli(c,o.l?32:24.5,-5,1,1,'#000');W(0,1)}
+function hund(c,x,y,h){c.save();c.translate(x,y);c.scale(h/70,h/70);bein(c,[-28,22],-30,4,'#d9d2c4');fl2(c,'#f1ece0','M-40,-52C-20,-58 14,-58 26,-56L44,-66C54,-68 66,-62 70,-56C68,-50 56,-50 48,-49C42,-40 34,-32 24,-30L-28,-32C-40,-32 -46,-44 -40,-52Z');eli(c,-14,-48,16,8,'#2b2a2c');eli(c,46,-58,7,10,'#2b2a2c',.5);bein(c,[-36],-34,5,'#f1ece0');c.strokeStyle='#f1ece0';c.lineWidth=5;c.lineCap='round';c.stroke(P('M-40,-50L-72,-54M26,-34L36,-22L28,-14'));eli(c,58,-60,1.6,1.6,'#000');c.restore()}
+const V=(k,x,y,d,o={})=>({k,x,y,d,vx:1,...o});
+const LANG='Fuglen var for langt unna. Hold deg innenfor omtrent 30 meter, og helst nærmere.';
+const HS=[
+{t:'Enslig rype',bg:'fjell',d:'20. september',a:'Blyfrie hagl',i:'Hunden har reist en enslig rype, og fuglen flyr klar av hunden.',end:4.6,e:t=>[V('rype',400+t*92,268-t*22,20)],back:c=>hund(c,250,392,34),ok:t=>t>4?LANG:null,good:'Enslig fugl, kort hold og fritt skuddfelt.',s:'NJFFs jegerprøvekurs'},
+{t:'Rype i lia',bg:'fjell',d:'25. september',a:'Blyfrie hagl',i:'Ei rype letter oppe i lia.',end:4.6,e:t=>[V('rype',400+t*60,270-t*12,48)],never:'Rypa var nesten 50 meter unna. På det holdet er haglene så spredt at du lett skadeskyter. Grensen er omtrent 30 meter.',s:'NJFFs ammunisjonsguide'},
+{t:'Hund i stand',bg:'fjell',d:'15. september',a:'Blyfrie hagl',i:'Hunden står. Du går fram, og fuglen letter.',end:4.4,e:t=>[V('rype',420+t*60,338-t*3,20)],hund:1,front:(c,t)=>hund(c,405+t*46,392,50),never:'Hunden løp rett under fuglen. Et lavt skudd kunne truffet den.',s:'Våpensikkerhet'},
+{t:'To jegere i fjellet',bg:'fjell',d:'18. september',a:'Blyfrie hagl',i:'Dere går to i rekke. En fugl letter mellom dere.',end:4.4,e:t=>[V('rype',420+t*50,310-t*6,22)],folk:()=>[600,372,66,1,'#ff7a2f'],hvem:'makkeren din',never:'Fuglen fløy mot makkeren din. Skyt aldri i en retning der folk kan bli truffet. Avtal skuddsektorer før dere går.',s:'Viltressursloven § 21'},
+{t:'Rypekull',bg:'fjell',d:'12. september',a:'Blyfrie hagl',i:'Et kull letter tett samlet. Velg med omhu.',end:5.2,e:t=>[...[[0,0],[26,-14],[34,14],[58,-4]].map(([x,y],i)=>V('rype',430+x+t*105,262+y-t*20,21,{ph:i,no:'Du skjøt mot den tette flokken. Da kan flere fugler bli skadeskutt. Velg én fugl som flyr fritt.'})),V('rype',395+Math.max(0,t-1.4)*92,300-Math.max(0,t-1.4)*24,20,{ph:2,hid:t<1.4})],ok:t=>null,good:'Du lot flokken gå og valgte den enslige fuglen bak.',s:'Forsvarlig jakt'},
+{t:'And på kveldstrekk',bg:'vann',d:'10. oktober',a:'Stålhagl',i:'En stokkand kommer inn over vannet.',end:4.8,e:t=>[V('and',370+t*98,240-t*4,24)],ok:t=>null,good:'Riktig art, lovlig tid, blyfri ammunisjon og godt hold.',s:'Jakttidsforskriften og utøvelsesforskriften § 17'},
+{t:'And før jobb',bg:'vann',d:'18. august',a:'Stålhagl',i:'Du sitter ved vannet før jobb. En stokkand kommer lavt.',end:4.6,e:t=>[V('and',370+t*96,250-t*4,22)],never:'Jakta på stokkand starter 21. august. Tre dager for tidlig er ulovlig jakt.',s:'Jakttidsforskriften'},
+{t:'And ved sivkanten',bg:'vann',d:'2. oktober',a:'Blyhagl',i:'En stokkand passerer på fint hold.',end:4.6,e:t=>[V('and',370+t*96,245-t*4,23)],never:'Du hadde blyhagl i hagla. Det er forbudt å bruke blyhagl ved jakt i våtmark.',s:'Utøvelsesforskriften § 17'},
+{t:'Orrhane i skogkanten',bg:'li',d:'15. oktober',a:'Blyfrie hagl',i:'En orrhane letter fra skogkanten.',end:4.8,e:t=>[V('orr',380+t*94,262-t*14,22)],ok:t=>null,good:'Du kjente igjen orrhanen, og den var på godt hold.',s:'Jakttidsforskriften'},
+{t:'Due over åkeren',bg:'li',d:'5. september',a:'Blyfrie hagl',i:'Du jakter ringdue i Innlandet. En due kommer mot åkeren.',end:4.8,e:t=>[V('ring',380+t*96,250-t*8,21)],ok:t=>null,good:'Hvitt på hals og vinge: dette var en ringdue, og jakta er i gang.',s:'Jakttidsforskriften'},
+{t:'Due ved skogen',bg:'li',d:'6. september',a:'Blyfrie hagl',i:'Du jakter ringdue i Innlandet. Se etter hvilken due det er.',end:4.8,e:t=>[V('skog',380+t*96,250-t*8,20)],never:'Dette var en skogdue, som er fredet. Den mangler det hvite på hals og vinger.',s:'Artskunnskap'},
+{t:'Orrhane på jordet',bg:'gard',d:'20. oktober',a:'Hagl på 3 mm',i:'En orrhane letter fra jordekanten.',end:4.6,e:t=>[V('orr',420+t*50,300-t*2,22)],never:'Bak fuglen lå et hus. Hagl på 3 millimeter kan gå omtrent 300 meter.',s:'Våpensikkerhet'},
+{t:'Rype rett fra deg',bg:'fjell',d:'28. september',a:'Blyfrie hagl',i:'Ei rype letter nesten foran føttene dine og flyr rett bort.',end:4.6,e:t=>[V('rype',500+t*8,318-t*16,13+t*7.5,{vx:.12,sx:.5})],ok:t=>13+t*7.5>30?LANG:null,good:'Du kom raskt på fuglen mens den fortsatt var innenfor 30 meter.',s:'NJFFs jegerprøvekurs'}
+];
+const fly=(k,d,vx=96,y=250)=>t=>[V(k,380+t*vx,y-t*8,d)];
+const HV=[
+()=>({t:'Gås over jordet',bg:'li',d:'20. august',a:'Stålhagl nummer BB',i:'Ei grågås kommer inn mot jordet.',end:4.8,e:fly('gas',20,88),ok:t=>null,good:'Grågås kan jaktes fra 10. august, og holdet var kort nok for stor fugl.',s:'Jakttidsforskriften'}),
+()=>({t:'Gås på trekk',bg:'li',d:'2. september',a:'Stålhagl nummer BB',i:'Ei grågås passerer over deg.',end:4.8,e:fly('gas',42,70,215),never:'Gåsa var over 40 meter unna. Store fugler ser nærmere ut enn de er. Hold deg til omtrent 20 meter på gås.',s:'NJFFs ammunisjonsguide'}),
+()=>({t:'Fugl over åkeren',bg:'li',d:'20. juli',a:'Blyfrie hagl',i:'Du jakter kråke ved åkeren.',end:4.8,e:fly('vipe',19),never:'Dette var ei vipe, som er fredet. Den er svart og hvit med brede vinger.',s:'Artskunnskap'}),
+()=>{const[d,u]=en([['20. juli'],['15. november'],['20. mai','Kråkejakta varer fra 15. juli til 31. mars.']]);return{t:'Kråke ved åkeren',bg:'li',d,a:'Blyfrie hagl',i:'Ei kråke kommer mot åkeren. Tenk på datoen.',end:4.8,e:fly('krake',22),s:'Jakttidsforskriften',...(u?{never:u}:{ok:t=>null,good:'Grå kropp og svarte vinger: dette var ei kråke, og jakta er i gang.'})}},
+()=>{const[d,u]=en([['5. september','Skogsfugljakta starter 10. september.'],['12. september'],['28. desember','All jakt er forbudt 24. til 31. desember.'],['20. oktober']]);return{t:'Tiur i skogkanten',bg:'li',d,a:'Blyfrie hagl nummer 3',i:'En tung skogsfugl letter med kraftige vingeslag.',end:4.8,e:fly('tiur',23,88,268),s:'Jakttidsforskriften',...(u?{never:u}:{ok:t=>null,good:'Tiuren var på godt hold, og jakta er i gang.'})}},
+()=>{const[d,u]=en([['6. september','Rypejakta starter 10. september.'],['3. mars','I Sør-Norge varer rypejakta ut februar.'],['11. september'],['30. september']]);return{t:'Rype i Sør-Norge',bg:'fjell',d,a:'Blyfrie hagl',i:'Ei enslig rype letter. Tenk på datoen.',end:4.6,e:fly('rype',21,92,268),s:'Jakttidsforskriften',...(u?{never:u}:{ok:t=>null,good:'Rypa fløy fritt, og jakta er i gang.'})}},
+()=>({t:'Due i Troms',bg:'li',d:'1. september',a:'Blyfrie hagl',i:'Du er på jakt i Troms. Ei ringdue passerer.',end:4.8,e:fly('ring',21),never:'Ringdua er fredet i Finnmark og Troms.',s:'Jakttidsforskriften'}),
+()=>({t:'Orrhane ved veien',bg:'vei',d:'5. oktober',a:'Blyfrie hagl',i:'En orrhane flyr over fylkesveien.',end:4.6,e:t=>[V('orr',390+t*90,300-t*3,22)],never:'Du måtte skutt over en offentlig vei. Det er forbudt.',s:'Viltressursloven § 28'}),
+()=>{const d=en([18,20,23,45,48]);return{t:'And over tjernet',bg:'vann',d:'25. september',a:'Stålhagl',i:'En stokkand kommer over tjernet. Bedøm holdet.',end:4.8,e:fly('and',d,d>40?64:98,245),s:'NJFFs jegerprøvekurs',...(d>40?{never:`Anda var ${d} meter unna. Da sprer haglene seg så mye at faren for skadeskyting er stor.`}:{ok:t=>null,good:`Anda var ${d} meter unna, og det er godt innenfor haglehold.`})}}
+];
+let H1=null;
+function startHagle(){H1={n:0,p:0,log:[],l:(a=>shuf([...shuf(a.filter(s=>s.ok)).slice(0,4),...shuf(a.filter(s=>!s.ok)).slice(0,4)]))([...HS,...HV.map(f=>f())])};
+ felt({draw:drawHagle,step:stepHagle,drag:(x,y)=>{if(H1&&H1.on){const k=hk();H1.x=clamp(H1.x+x*1.5/k*H1.m,180,820);H1.y=clamp(H1.y+y*1.5/k,150,400)}}});bHagle()}
+const hk=()=>Math.max(fc.clientHeight/540,fc.clientWidth/620);
+function bHagle(){const s=H1.s=H1.l[H1.n];H1.on=0;H1.t=0;H1.x=490;H1.y=300;H1.m=R()<.5?-1:1;H1.sk=2;H1.sh=[];H1.k=0;H1.et=null;H1.hint=0;fmsg('');fhint(()=>{if(H1&&H1.on){H1.hint=1;fhint(null);fmsg('Hint: '+TIPS[H1.s.t])}});fhud(s.t,`${H1.n+1}/8, ${s.d}`);fctl('<button id="h-la">La gå</button><button id="h-sk" class="go">Skyt</button>','to');
+ fsh(`<h2>${s.t}</h2><p>${s.i}</p><dl class="facts"><dt>Dato</dt><dd>${s.d}</dd><dt>Patroner</dt><dd>To, ${s.a.toLowerCase()}</dd></dl>${H1.n?'':'<p class="mut">Dra siktepunktet foran fuglen, omtrent halvannen fuglelengde, og skyt mens du følger med. Fuglen flyr saktere enn i virkeligheten. Bedøm avstanden selv.</p>'}<button class="go">Klar</button>`,()=>{fhide();H1.on=1});
+ trykk($('h-la'),()=>{if(H1&&H1.on)slHagle(0)});trykk($('h-sk'),skHagle)}
+function etterHagle(sh){const s=H1.s,b=sh.why?bakgrunn(s,sh.x,sh.y,sh.t,1):null,lang=sh.e.d>30;let txt=b?b.txt:s.hund?'Haglene slo ned like ved hunden, som sprang unna.':sh.hit?(lang?'Noen få hagl traff, men fuglen flyr videre. Den kan være skadet.':'Fuglen faller.'):'Fuglen flyr videre.';
+ fhint(null);H1.et={T:calm?5:0,b,sh,faller:sh.hit&&!lang,txt};fmsg('');fctl('<button class="go" id="h-f">Se fasit</button>','en');trykk($('h-f'),()=>{if(H1&&H1.et&&H1.et.T>.5){H1.et=null;slHagle(1,sh)}})}
+function stepHagle(dt){if(!H1)return;if(H1.k>0){H1.k=Math.max(0,H1.k-dt*3);if(!H1.k&&H1.pend){const p=H1.pend;H1.pend=0;etterHagle(p)}}
+ if(H1.et){const q=H1.et,u=q.T;q.T+=dt;if(u<.6&&q.T>=.6)fmsg(q.txt);if(q.b&&u<.5&&q.T>=.5&&q.b.typ=='bil'||q.b&&u==0&&q.b.typ!='bil')lyd(q.b.lyd||'dunk');if(q.b){H1.x+=(q.b.x-H1.x)*Math.min(1,dt*3)}return}
+ if(!H1.on)return;H1.t+=dt;if(H1.t>=H1.s.end)return H1.sh.length?(H1.on=0,etterHagle(H1.sh.at(-1))):slHagle(0,null,1);const v=170*dt;if(held.ArrowLeft)H1.x-=v*H1.m;if(held.ArrowRight)H1.x+=v*H1.m;if(held.ArrowUp)H1.y-=v;if(held.ArrowDown)H1.y+=v;H1.x=clamp(H1.x,180,820);H1.y=clamp(H1.y,150,400)}
+const lead=e=>e.vx*(e.k=='and'?58:e.k=='gas'||e.k=='tiur'?54:46);
+function skHagle(){if(!H1||!H1.on||H1.k>.3)return;const s=H1.s,t=H1.t,es=s.e(t).filter(e=>!e.hid);let b=null,bd=1e9;for(const e of es){const d=Math.hypot(H1.x-e.x-lead(e),H1.y-e.y);if(d<bd){bd=d;b=e}}
+ const sh={t,x:H1.x,y:H1.y,e:b,R:.42*KM/b.d,why:s.never||s.ok(t)};sh.hit=bd<sh.R+7;H1.sh.push(sh);H1.sk--;bang();H1.k=1;if(sh.why||sh.hit||!H1.sk){H1.on=0;H1.pend=sh}else fmsg('Bom. Du har ett skudd igjen.')}
+function slHagle(skutt,sh,tid){const s=H1.s;H1.on=0;fhint(null);let p=0,cl,h,tx,vis=0;
+ if(!skutt){if(s.never){p=100;cl='v-ok';h='Riktig, la gå';tx=s.never}else{p=50;cl='v-half';h=tid?'Fuglen er borte':'Trygt valg';tx='Det er aldri feil å la være når du er i tvil. Her var det en god sjanse. '+s.good}}
+ else if(sh.why){cl='v-bad';h='Her skulle du latt være';tx=sh.why}
+ else if(sh.hit&&sh.e.no){cl='v-bad';h='Skudd i flokk';tx=sh.e.no}
+ else if(sh.hit){p=100;cl='v-ok';h='Godt skudd';tx=s.good+' Følg med på hvor fuglen faller, og la hunden apportere med en gang.';vis=1}
+ else{p=25;cl='v-bad';h='Bom';const dx=(sh.x-sh.e.x-lead(sh.e))*Math.sign(sh.e.vx);tx='Situasjonen var god. '+(sh.e.vx<.2?'Siktepunktet var for langt unna fuglen.':dx<-14?'Du skjøt bak fuglen. Hold lenger foran, og fortsett svingen gjennom skuddet.':dx>14?'Du holdt for langt foran.':'Du holdt for høyt eller for lavt.')+' Følg fuglen med blikket og undersøk området, for den kan være truffet.';vis=1}
+ H1.log.push([s.t,h,p==100]);if(H1.hint){p/=2;if(p)tx+=' Du brukte hint og får halve poeng.'}H1.p+=p;const siste=H1.n==7;fmsg('');
+ fsh(`<h2 class="${cl}">${h}</h2><p>${tx}</p>${vis?'<canvas id="hv" style="width:100%;height:190px;border-radius:8px;display:block" role="img" aria-label="Haglsvermen og fuglen da haglene nådde fram"></canvas><p class="src">Sirkelen er haglsvermen. Den bleke fuglen er der du så den da du skjøt, og den tydelige er der den var da haglene nådde fram.</p>':''}<p class="src">${s.s}</p><button class="go">${siste?'Se resultatet':'Neste'}</button>`,()=>{if(siste){const q=Math.round(H1.p/8);fslutt(q,'hagle',q>=80?'Du vurderer situasjonen før du løfter hagla.':'Gå gjennom situasjonene under, og prøv igjen.',H1.log,startHagle)}else{H1.n++;bHagle()}});
+ if(vis){const cn=$('hv'),c=cn.getContext('2d'),[w,g]=fit(cn,c),k=g/150,e=sh.e;c.translate(w/2,g/2);c.scale(k*H1.m,k);c.translate(-(e.x+lead(e)/2),-e.y);c.fillStyle='#cfe0dc';c.fillRect(0,-300,1000,1200);c.drawImage(bg(s.bg),0,0,1000,560);c.globalAlpha=.4;fugl(c,e,1.2);c.globalAlpha=1;fugl(c,{...e,x:e.x+lead(e)},.9);c.strokeStyle='#d8341a';c.lineWidth=1.6;c.beginPath();c.arc(sh.x,sh.y,sh.R,0,7);c.stroke();const r=rng(4);c.fillStyle='#1a1a1a';for(let i=0;i<70;i++){const a=r()*7,q=Math.sqrt(r())*sh.R;c.beginPath();c.arc(sh.x+Math.cos(a)*q,sh.y+Math.sin(a)*q,.9,0,7);c.fill()}}}
+function fugl(c,e,ph){if(e.hid)return;const z=VF[e.k].m*KM/e.d/42;c.save();c.translate(e.x,e.y);c.rotate(-.12);c.scale(z*(e.sx||1),z);flyr(c,e.k,ph+(e.ph||0));c.restore()}
+function drawHagle(c,w,h){if(!H1||!H1.s)return;const s=H1.s,k=hk(),t=H1.t;c.fillStyle=s.bg=='fjell'||s.bg=='vann'||1?'#a9c6c8':'';c.fillRect(0,0,w,h);c.save();c.translate(w/2,h/2);c.scale(k*H1.m,k);const cy=clamp(H1.y,540-h/k/2-0<270?270:220,300);c.translate(-H1.x,-cy);c.drawImage(bg(s.bg),0,0,1000,560);c.fillStyle=s.bg=='vann'?'#2d5660':s.bg=='fjell'?'#a58645':'#4d6334';c.fillRect(0,559,1000,400);
+ const q=H1.et,T=q?q.T:0,tt=t+T;q&&q.b&&sett(c,q.b,T);s.back&&s.back(c,t);if(s.folk){if(q)folkEtter(c,s,q.sh.t,T);else person(c,...s.folk(t))}
+ const G0=s.bg=='vann'?372:s.bg=='fjell'?395:378;if(q&&q.faller){const e=q.sh.e,x0=e.x+lead(e),fy=Math.min(G0,e.y+14*T+150*T*T),T0=(-14+Math.sqrt(196+600*(G0-e.y)))/300,x=x0+e.vx*60*Math.min(T,T0);c.save();c.translate(x,fy);if(fy<G0)c.rotate(T*3.2);c.translate(-x,-fy);fugl(c,{...e,x,y:fy},fy<G0?T*5:3.1);c.restore();const r=rng(5);for(let i=0;i<9;i++){const u=x0+(r()-.5)*30+T*8*(r()-.3),v=e.y+(r()-.5)*20+T*(14+r()*14);if(v<G0)eli(c,u,v,2.4,1,i%2?'#e9e4d8':VF[e.k].b,Math.sin(T*3+i))}sprut(c,x,G0,T-T0,s.bg=='vann'?['#dcebec','#a9c6c8']:['#8a7a48','#6d5632'],16,.7)}
+ for(const e of s.e(q&&s.t!='Rype rett fra deg'?tt:t).filter((e,i)=>!q||!q.faller||i!=s.e(q.sh.t).findIndex(o=>o.x==q.sh.e.x&&o.y==q.sh.e.y)))fugl(c,e,tt*(e.k=='gas'?8:e.k=='krake'||e.k=='vipe'?9:e.k=='and'||e.k=='orr'||e.k=='tiur'?15:19));s.front&&s.front(c,q&&s.hund?t+T*2.4:t);
+ if(q&&q.b&&q.b.typ=='bil'){const h=118,z=h/100,hx=-24,x=q.sh.x-hx*z-(1-ease(T,0,.5))*700+(T>.5?40*(1-Math.exp(-(T-.5)*3)):0);varebil(c,x,424,h,T,hx,-62,1)}
+ if(!q){
+ const Y=H1.y-H1.k*14;c.save();c.translate(H1.x,Y);c.fillStyle='#23262a';c.beginPath();c.moveTo(-3.5,6);c.lineTo(3.5,6);c.lineTo(22,420);c.lineTo(-22,420);c.fill();c.fillStyle='#3a3f45';c.beginPath();c.moveTo(-1.2,6);c.lineTo(1.2,6);c.lineTo(8,420);c.lineTo(-8,420);c.fill();c.restore();
+ c.strokeStyle='#ffffffb0';c.lineWidth=1.2;c.beginPath();c.arc(H1.x,Y,11,0,7);c.stroke();eli(c,H1.x,Y,3.2,3.2,'#ff5a1c')}c.restore();
+ if(H1.k>.5){c.fillStyle=`rgba(255,240,214,${(H1.k-.5)*1.1})`;c.fillRect(0,0,w,h)}}
+addEventListener('keydown',e=>{if(mode!='felt'||!H1||!H1.on||F.draw!=drawHagle)return;if(e.key.startsWith('Arrow')){held[e.key]=1;e.preventDefault()}else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();if(!e.repeat)skHagle()}else if(e.key=='l'||e.key=='L')slHagle(0)});
+
+/* ---------- Ettersøk ---------- */
+const FN={lyst:'Lyst blod med luftbobler',lunge:'En liten bit lungevev',har:'Korte, avskutte hår',morkt:'Mørkt, rødbrunt blod',vom:'Grønnbrunt innhold med vond lukt',bein:'En hvit beinsplint',lite:'Noen få bloddråper',spor:'Dype klovspor i jorda',lever:'En bit mørkt levervev',kjott:'En liten bit muskelkjøtt',tann:'En bit av en tann',sikkel:'Blodig, seig sikkel'};
+const K8='Utøvelsesforskriften § 27',K9='Veileder om ettersøk av skadet hjortevilt';
+const ES=[
+{t:'Hjort i full fart',k:'hjort',m:1,r:'Hjorten flyktet svært raskt med senket hode.',f:['lyst','lunge','har','spor'],z:'lunge',zt:'Lyst blod med luftbobler og lungevev viser treff i lungene.',
+ q:'Du er helt sikker på at det er lungeblod. Hva gjør du?',o:['Følger sporet stille, og snur hvis dyret ikke ligger innen 150 meter','Løper etter så fort som mulig før dyret kommer unna','Går hjem og henter dyret neste morgen'],x:'Et lungeskutt dyr ligger ofte nær skuddplassen. Gå stille ved siden av sporet. Finner du det ikke innen omtrent 150 meter, snur du, ringer ettersøkshund og venter minst én time.',hd:0,n:6,
+ q2:'Hjorten ligger foran deg. Hva gjør du?',o2:['Går fram bakfra med våpenet klart og sjekker at den er død','Legger fra deg våpenet og griper i geviret','Roper for å se om den reagerer'],x2:'Dyret kan fortsatt leve og sparke. Kontroller at øyet ikke reagerer før du går helt inntil.',s2:'Forsvarlig jakt'},
+{t:'Kolle med krum rygg',k:'hjort',r:'Kolla krummet ryggen og gikk sakte inn i skogen.',f:['vom','har','lite','spor'],z:'buk',zt:'Krum rygg og grønnbrunt innhold er tydelige tegn på vomtreff.',
+ q:'Hva gjør du nå?',o:['Holder deg unna, ringer ettersøkshund og venter minst tre timer','Følger sporet med en gang mens det er ferskt','Samler jaktlaget og går manngard gjennom skogen'],x:'Blir dyret støkket opp, kan det gå svært langt. Får det ro, legger det seg gjerne i nærheten.',hd:1,n:7,
+ q2:'Hunden finner kolla. Hun lever, og hun reiser seg. Hva gjør du?',o2:['Avliver henne så snart du kan skyte sikkert','Lar henne gå for å se om hun kommer seg','Venter tre timer til på samme sted'],x2:'Et såret dyr skal avlives så raskt som mulig, på en forsvarlig og sikker måte.',s2:'Viltressursloven § 22'},
+{t:'Elg som snubler',k:'elg',m:1,r:'Elgen løp med høyt hode og snublet før den økte farten.',f:['bein','lite','spor','kjott'],z:'bein',zt:'Beinsplint og lite blod tyder på treff i et bein. Elgen snublet også da den flyktet.',
+ q:'Hva gjør du nå?',o:['Ringer ettersøksekvipasje med en gang','Følger sporet alene så langt du klarer','Venter til neste dag før du gjør noe'],x:'Beinskudd gir ofte svært vanskelige ettersøk. Her trengs erfaren hund, og ekvipasjen vurderer når søket skal starte.',hd:1,n:7,
+ q2:'Sporet går over grensen til naboens vald. Hva gjelder?',o2:['Dere kan følge dyret der ut dagen det kom inn','Dere må avslutte ettersøket ved grensen','Dere kan følge dyret der i sju dager'],x2:'Retten til å følge såret storvilt inn på annen grunn opphører ved utgangen av den dagen dyret kom inn der.',s2:'Viltressursloven § 23'},
+{t:'Hjorten som bare gikk',k:'hjort',m:1,r:'Hjorten løp rett inn i skogen uten å vise noe tydelig tegn på treff.',f:['spor'],z:'usikker',zt:'Du fant ingen sikre tegn på treff. Det betyr ikke at skuddet var bom.',
+ q:'Du finner verken blod eller hår. Hva gjør du?',o:['Merker skuddplassen og ringer ettersøkshund','Regner skuddet som bom og jakter videre','Leter en time til og avslutter så'],x:'Når undersøkelsen ikke gir et klart svar, skal godkjent ettersøkshund tilkalles.',hd:1,n:5,
+ q2:'Når kan ettersøket avsluttes?',o2:['Når dere er sikre på at dyret ikke er såret','Når hunden har søkt i femten minutter','Når dere har funnet innslaget av kula'],x2:'Hunden skal følge sporet så langt at dere er sikre på at dyret ikke er såret.',s2:K9},
+{t:'Skudd rett før kvelden',k:'hjort',r:'Kolla løp noen meter, stoppet og gikk videre med senket hode.',f:['morkt','lever','har','spor'],z:'buk',zt:'Mørkt, rødbrunt blod og levervev viser treff i leveren.',
+ q:'Hva gjør du nå?',o:['Ringer ettersøkshund og venter minst tre timer','Går etter med hodelykt med en gang','Skyter et varselskudd for å se om dyret letter'],x:'Leverskudd er dødelig, men dyret trenger ro. Vent minst tre timer før sporet følges.',hd:1,n:5,borte:1,
+ q2:'Dagen er snart over, og kolla er ikke funnet. Hva må du gjøre?',o2:['Varsle kommunen før dagen er slutt','Vente med å varsle til jakta er over','Varsle bare hvis kommunen spør'],x2:'Kommunen skal varsles hvis hjortevilt ikke er funnet innen utgangen av den dagen det ble såret. Ettersøket skal om nødvendig fortsette dagen etter.',s2:'Viltressursloven § 22 og '+K8.toLowerCase()},
+{t:'Rådyr som sparket',k:'radyr',m:1,r:'Bukken sparket bakover og løp med et bakbein hengende.',f:['bein','kjott','lite','har'],z:'bein',zt:'Kjøttbit, beinsplint og hengende bakbein viser treff i bakbein eller lår.',
+ q:'Hva gjør du nå?',o:['Ringer ettersøksekvipasje med en gang','Slipper en hund uten godkjenning','Legger ut åte og venter på bukken'],x:'Bukken kan gå langt på tre bein. En godkjent og erfaren ekvipasje gir best mulighet til å finne den.',hd:1,n:6,
+ q2:'Under ettersøket står en annen bukk fint til på 40 meter. Hva gjør du?',o2:['Lar den gå og fortsetter ettersøket','Skyter, siden dere likevel er ute','Skyter hvis hunden er uenig i sporet'],x2:'Det er forbudt å jakte nye dyr mens ettersøket pågår.',s2:'Viltressursloven § 22'},
+{t:'Hjorten som ristet på hodet',k:'hjort',m:1,r:'Hjorten falt ned på kne, kom seg opp og ristet på hodet mens den løp.',f:['tann','sikkel','bein','spor'],z:'hode',zt:'Tannbit og blodig sikkel viser treff i kjeven. Slike skudd skjer når noen sikter på hodet.',
+ q:'Hva gjør du nå?',o:['Ringer ettersøksekvipasje med en gang','Venter til neste dag med å gjøre noe','Regner med at dyret klarer seg'],x:'Kjeveskudd er svært alvorlige, og ettersøket er ofte vanskelig. Erfaren hund trengs så raskt som mulig.',hd:1,n:6,
+ q2:'Treffet er bekreftet, men laget er slitent. Hvem kan avslutte ettersøket?',o2:['Kommunen','Skytteren','Jaktlederen'],x2:'Når treff er bekreftet, fortsetter ettersøket til dyret er avlivet eller kommunen beslutter å avslutte.',s2:'Landbruksdirektoratets veileder'},
+{t:'Rådyr som slo bakut',k:'radyr',r:'Geita slo bakut med beina og løp inn i krattet.',f:['vom','lite','har','spor'],z:'buk',zt:'Spark bakover og tarminnhold på skuddplassen viser treff i buken.',
+ q:'Hva gjør du nå?',o:['Ringer ettersøkshund og venter minst tre timer','Følger etter i krattet med en gang','Venter ti minutter og går etter alene'],x:'Et buktreff krever ro og tid. Går du etter for tidlig, kan geita flykte langt.',hd:1,n:6,
+ q2:'Det blir mørkt, og dere vil bruke lykt i ettersøket. Hva må dere gjøre først?',o2:['Varsle grunneier, politi og kommune','Ingenting, lys er alltid lov','Vente til neste jaktår'],x2:'Lys er tillatt ved ettersøk av påskutt hjortevilt, men varselet skal gis før dere starter.',s2:'Utøvelsesforskriften § 29a'},
+{t:'Elg med senket hode',k:'elg',m:1,r:'Elgen flyktet raskt med senket hode og forsvant i granskogen.',f:['lyst','har','lunge','spor'],z:'lunge',zt:'Rask flukt, luftbobler i blodet og lungevev viser treff i lungene.',
+ q:'Du er helt sikker på lungeblod. Hvordan følger du sporet?',o:['Stille og ved siden av sporet','Midt i sporet med hele laget','Med rop, slik at elgen reiser seg'],x:'Ødelegg ikke sporet for hunden. Gå rolig, med våpenet klart.',hd:0,n:6,borte:1,
+ q2:'Du har gått omtrent 150 meter og finner ikke elgen. Hva gjør du?',o2:['Snur, ringer hund og venter minst en time','Fortsetter så langt beina bærer','Avslutter og jakter videre'],x2:'Bare den ene lungen kan være truffet. Da kan elgen gå langt, og hunden trenger et spor uten forstyrrelser.',s2:K9},
+{t:'Reinen som ble borte i flokken',k:'rein',m:1,r:'Reinen rykket til og løp tilbake til flokken.',f:['har','spor'],z:'usikker',zt:'Hår viser at kula har truffet, men ikke hvor. Regn dyret som såret.',
+ q:'Flokken trekker over kammen. Hva gjør du?',o:['Følger med på flokken og starter ettersøk','Skyter et annet dyr i samme flokk','Regner med at dyret er uskadd'],x:'Et påskutt dyr regnes som truffet til du er sikker på det motsatte. Se etter et dyr som henger etter eller legger seg.',hd:1,n:5,
+ q2:'Du ser at den sårede reinen har skilt seg fra flokken. Hva gjør du?',o2:['Avliver den så raskt du kan skyte trygt','Lar den hvile til neste dag','Skremmer den tilbake til flokken'],x2:'Såret vilt skal avlives så snart som mulig, på en forsvarlig og sikker måte.',s2:'Viltressursloven § 22'}
+];
+const ZN={lunge:'lungene',buk:'buken',bein:'beinet',hode:'hodet eller halsen',usikker:'usikkert'};
+let T1=null;
+function startSok(){T1={n:0,p:0,log:[],l:shuf(ES).slice(0,3)};felt({draw:drawSok,step:dt=>{T1.t+=dt;if(T1.f=='flukt'&&T1.t>4.2)sokLet()},tap:tapSok});sokStart()}
+function bakke(seed){const cv=document.createElement('canvas');cv.width=1200;cv.height=1800;const c=cv.getContext('2d'),r=rng(seed);c.fillStyle='#4b5a30';c.fillRect(0,0,1200,1800);for(let i=0;i<260;i++){c.globalAlpha=.35;eli(c,r()*1200,r()*1800,40+r()*90,25+r()*60,['#3b4a28','#5d6a37','#5a4a2c','#6b6a3a'][r()*4|0],r()*3)}c.globalAlpha=1;
+ for(let i=0;i<4200;i++){const x=r()*1200,y=r()*1800,a=r()*6.3,l=8+r()*16;c.strokeStyle=['#7f8c48','#5f7038','#95894a','#3f4f2a'][r()*4|0];c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a)*l*.5+3,y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}
+ for(let i=0;i<260;i++){const x=r()*1200,y=r()*1800;c.save();c.translate(x,y);c.rotate(r()*6.3);fl2(c,['#c79232','#a65f27','#8d3a22','#b8a441'][r()*4|0],'M-9,0C-4,-7 5,-7 11,0C5,7 -4,7 -9,0Z');c.strokeStyle='#4a3018';c.lineWidth=.8;c.stroke(P('M-13,0L9,0'));c.restore()}
+ for(let i=0;i<26;i++){const x=r()*1200,y=r()*1800,s=10+r()*20;eli(c,x+3,y+4,s*1.2,s*.9,'#2b3520');eli(c,x,y,s*1.2,s*.9,'#8b8b83');eli(c,x-s*.2,y-s*.2,s*.7,s*.4,'#a7a69c')}return cv}
+const grunn={};const gr=i=>grunn[i]||(grunn[i]=bakke(30+i));
+function merke(c,k,x,y,a=0){c.save();c.translate(x,y);c.rotate(a);c.scale(1.35,1.35);const B=(col,l)=>{for(const[p,q,s]of[[0,0,8],[11,-4,4.5],[-10,5,5],[5,10,3],[-6,-9,2.6],[16,5,2]])eli(c,p,q,s,s*.8,col);if(l)for(const[p,q]of[[-3,-2],[2,2],[4,-3],[10,-5],[-9,4],[-1,4]]){c.strokeStyle='#ffd9d2';c.lineWidth=1;c.beginPath();c.arc(p,q,2,0,7);c.stroke()}};
+ if(k=='lyst')B('#e2403a',1);else if(k=='morkt')B('#5b1412');else if(k=='lite'){eli(c,0,0,4,3.4,'#a81f1a');eli(c,9,5,2.6,2.2,'#a81f1a');eli(c,-8,6,2,2,'#a81f1a')}else if(k=='lunge'){eli(c,0,0,10,6,'#e58f90',.4);eli(c,-3,-1,4,2,'#f3b9b6')}else if(k=='lever'){eli(c,0,0,11,6.5,'#5a201c',.3);eli(c,-3,-2,5,1.8,'#87413a')}else if(k=='kjott'){eli(c,0,0,9,5.5,'#a53a34',.5);c.strokeStyle='#e4a49a';c.lineWidth=1;c.stroke(P('M-6,-2L5,3'))}
+ else if(k=='vom'){for(const[p,q,s]of[[0,0,9],[10,4,5],[-9,-4,6],[4,-9,4],[-5,8,4]])eli(c,p,q,s,s*.75,'#6f7a2e');for(const[p,q]of[[0,0],[7,3],[-6,-3],[3,-6]])eli(c,p,q,2.4,1.2,'#a9a34e',1)}
+ else if(k=='bein'){fl2(c,'#f4efe0','M-10,3L-3,-4L10,-3L4,3Z');c.strokeStyle='#b9ab8c';c.lineWidth=1;c.stroke(P('M-7,2L6,-2'));eli(c,8,6,2.4,1.8,'#f4efe0')}
+ else if(k=='tann'){fl2(c,'#fbf8ec','M-7,-5C-3,-8 4,-8 7,-4L5,6L1,2L-3,7Z');c.strokeStyle='#a89a78';c.lineWidth=1;c.stroke(P('M-7,-5C-3,-8 4,-8 7,-4L5,6L1,2L-3,7Z'))}else if(k=='sikkel'){c.strokeStyle='#d98a86';c.lineWidth=5;c.lineCap='round';c.stroke(P('M-13,4C-6,-8 2,9 12,-3'));eli(c,-8,2,3.4,3,'#b3231e');eli(c,9,0,2.6,2.2,'#b3231e')}else if(k=='har'){c.strokeStyle='#d6b48a';c.lineWidth=1.3;for(let i=0;i<13;i++){const q=i*.33-2;c.beginPath();c.moveTo(Math.cos(q)*2,Math.sin(q)*2);c.lineTo(Math.cos(q)*13,Math.sin(q)*(9+i%3*3));c.stroke()}}
+ else if(k=='spor')for(const y0 of[-13,13]){fl2(c,'#241c10',`M-2,${y0+8}C-9,${y0+4} -8,${y0-6} -2,${y0-10}Z`);fl2(c,'#241c10',`M2,${y0+8}C9,${y0+4} 8,${y0-6} 2,${y0-10}Z`)}c.restore()}
+const stovel=(c,x,y,a)=>{c.save();c.translate(x,y);c.rotate(a);c.globalAlpha=.6;eli(c,0,-7,6,10,'#1d160c');eli(c,0,10,5,5.5,'#1d160c');c.restore()};
+function sokStart(){const s=T1.s=T1.l[T1.n];Object.assign(T1,{f:'vent',t:0,pt:0,fun:[],fot:[],m:R()<.5?-1:1});fhud(s.t,`Ettersøk ${T1.n+1} av 3`);fmsg('');fctl('');
+ fsh(`<h2>${s.t}</h2><p>Du har skutt. Følg med på hvordan dyret reagerer. Etterpå undersøker du skuddplassen, og så bestemmer du hva dere skal gjøre.</p><button class="go">Se hva som skjer</button>`,()=>{fhide();T1.f='flukt';T1.t=0;fmsg(s.r)})}
+function sokLet(){const s=T1.s,r=rng(R()*1e6|0);T1.f='let';T1.t=0;T1.fnd=[];for(const k of s.f){let x,y,g=0;do{x=.14+r()*.72;y=.2+r()*.66}while(T1.fnd.some(q=>Math.hypot((q.x-x)*.65,q.y-y)<.17)&&g++<60);T1.fnd.push({k,x,y,a:r()*6.3})}
+ fmsg('Skuddplassen, sett ovenfra. Trykk på det du finner. Tråkk minst mulig.');fctl('<button class="go" id="s-f">Ferdig med å lete</button>','en');$('s-f').onclick=sokTolk;fhint(()=>{const g=T1.fnd.filter(q=>!q.ok);if(g.length){T1.vis={q:g[0],t:T1.t};fmsg('Se der ringen er. Trykk for å ta det med.')}else fmsg('Du har funnet alt som er her.')})}
+function sokTolk(){const s=T1.s;T1.f='tolk';const f=T1.fnd.filter(q=>q.ok).length;T1.pt=Math.max(0,(s.f.length==1?25:25*f/s.f.length)-Math.max(0,T1.fot.length-3)*3);T1.tr=null;
+ fmsg(`Du fant: ${T1.fnd.filter(q=>q.ok).map(q=>FN[q.k].toLowerCase()).join(', ')||'ingenting'}. Trykk der du tror kula traff.`);fctl('<button id="s-u">Kan ikke si det sikkert</button>','en');$('s-u').onclick=()=>tolk('usikker');T1.hb=0;fhint(()=>{T1.hb=1;fhint(null);fmsg('Luftbobler: lunge. Mørkt blod: lever. Grønt innhold: vom. Splint: bein. Tann og sikkel: kjeve. Bare hår eller spor er ikke nok til å være sikker.')})}
+function tolk(z){if(T1.tr)return;const s=T1.s,ok=z==s.z;T1.tr=z;fhint(null);if(ok)T1.pt+=T1.hb?12.5:25;const g=T1.fnd.filter(q=>!q.ok);fmsg('');fctl(`<div class="ex" role="status"><b class="${ok?'v-ok':'v-bad'}">${ok?'Riktig tolket':'Du svarte '+ZN[z]}</b><p>${s.zt}</p>${g.length?`<p class="mut">Du overså: ${g.map(q=>FN[q.k].toLowerCase()).join(', ')}.</p>`:''}</div><button class="go" id="s-v">Videre</button>`,'sta');$('s-v').onclick=()=>fask(s.q,s.o,s.x,K9,ok=>{T1.pt+=25*ok;sokSpor()})}
+function sokSpor(){const s=T1.s,r=rng(R()*1e6|0);T1.f='spor';T1.t=0;T1.i=0;T1.cy=0;T1.fot=[];T1.sp=[];let x=0;const k=s.z=='lunge'?'lyst':s.t.includes('kveld')?'morkt':s.z=='usikker'?'spor':'lite';for(let i=0;i<s.n;i++){x=clamp(x+(r()-.5)*230,-115,115);T1.sp.push({x,y:-i*150-60,k:i%3==1?'spor':k,a:r()-.5})}
+ fhide();fctl('');fmsg(s.hd?`${s.t.includes('som bare')||s.z=='bein'||s.z=='hode'||s.z=='usikker'?'Ekvipasjen er på plass.':'Ventetiden er over.'} Følg hunden og trykk på neste tegn i sporet.`:'Gå stille, og trykk på neste tegn i sporet.')}
+function sokEvent(){const s=T1.s;T1.f='slutt';fmsg('');fask(s.q2,s.o2,s.x2,s.s2,ok=>{T1.pt+=25*ok;const p=Math.round(T1.pt);T1.p+=p;T1.log.push([s.t,p+' av 100',p>=75]);if(++T1.n<3)sokStart();else{const q=Math.round(T1.p/3);fslutt(q,'sok',q>=75?'Du tolker tegnene godt og kjenner pliktene dine.':'Repeter skuddtegn og ventetid, og prøv igjen.',T1.log,startSok)}})}
+const tk=(w,h)=>{const e=T1.s.k,z=Math.min(w/190,h/(T1.s.m&&e!='elg'?250:190));return[z,w/2-12*z*T1.m,h/2+(T1.s.m&&e!='elg'?112:82)*z]};
+function tapSok(x,y){if(!T1)return;const w=fc.clientWidth,h=fc.clientHeight;
+ if(T1.f=='let'){const q=T1.fnd.find(q=>!q.ok&&Math.hypot(q.x*w-x,q.y*h-y)<30);if(q){q.ok=1;fmsg(FN[q.k]+'.')}else if(!T1.fnd.some(q=>Math.hypot(q.x*w-x,q.y*h-y)<30)){T1.fot.push([x/w,y/h,R()-.5]);if(T1.fot.length==4)fmsg('Du tråkker mye på skuddplassen. Se nøye etter før du trykker.')}}
+ else if(T1.f=='tolk'&&!T1.tr){const[z,X,Y]=tk(w,h),lx=(x-X)/z*T1.m,ly=(y-Y)/z,q=zone(T1.s.k,lx,ly);if(!q)return;T1.mk=[lx,ly];tolk({vital:'lunge',bog:'lunge',rygg:'lunge',vom:'buk',lar:'bein',bein:'bein',hode:'hode'}[q])}
+ else if(T1.f=='spor'){const k=Math.min(w/330,1.5),q=T1.sp[T1.i];if(!q)return;const X=w/2+q.x*k,Y=h*.72+(q.y-T1.cy)*k;if(Math.hypot(X-x,Y-y)<38){q.ok=1;T1.i++;if(T1.i>=T1.sp.length){T1.f='pause';fmsg(T1.s.borte?'Her mister dere sporet.':T1.s.t.includes('bare gikk')?'Sporet fortsetter, uten blod.':'Dere nærmer dere dyret.');setTimeout(()=>{if(T1&&F&&F.draw==drawSok&&T1.f=='pause')sokEvent()},1100)}else fmsg(`${T1.i*25} meter fra skuddplassen`)}else T1.fot.push([(x-w/2)/k,(y-h*.72)/k+T1.cy,R()-.5])}}
+function hundO(c,x,y,a){c.save();c.translate(x,y);c.rotate(a);c.scale(.62,.62);c.strokeStyle='#ff7a2f';c.lineWidth=5;c.stroke(P('M0,30C6,70 -8,110 0,170'));eli(c,0,0,15,32,'#4a3020');eli(c,0,6,9,20,'#6b4a30');for(const[p,q]of[[-14,-18],[14,-24],[-14,20],[14,14]])eli(c,p,q,5,9,'#3a2517');c.strokeStyle='#4a3020';c.lineWidth=6;c.lineCap='round';c.stroke(P('M0,30C-4,42 -12,46 -16,52'));eli(c,0,-40,11,13,'#4a3020');eli(c,0,-53,5.5,8,'#3a2517');eli(c,-11,-38,5,9,'#2f1d12',.4);eli(c,11,-38,5,9,'#2f1d12',-.4);c.strokeStyle='#ff7a2f';c.lineWidth=5;c.beginPath();c.moveTo(-14,-20);c.lineTo(14,-20);c.stroke();c.restore()}
+function drawSok(c,w,h){drawSok0(c,w,h);if(T1&&T1.f=='let'&&T1.vis&&!T1.vis.q.ok&&T1.fnd.includes(T1.vis.q)&&T1.t-T1.vis.t<5){const v=T1.vis.q;c.setTransform(...fdT());c.strokeStyle='#ff7a2f';c.lineWidth=3;c.beginPath();c.arc(v.x*w,v.y*h,30+Math.sin(T1.t*6)*4,0,7);c.stroke()}}
+const fdT=()=>{const d=fc.width/fc.clientWidth;return[d,0,0,d,0,0]};
+function drawSok0(c,w,h){if(!T1||!T1.s)return;const s=T1.s,g=gr(T1.n);
+ if(T1.f=='vent'||T1.f=='flukt'){const r=Math.min(w,h)*.485,k=r*2/380,t=T1.f=='vent'?0:T1.t,v=s.r.includes('sakte')?26:s.r.includes('stoppet')?(t<1.3?80:28):s.z=='lunge'?118:80;c.beginPath();c.arc(w/2,h/2,r,0,7);c.fillStyle='#203a34';c.fill();c.clip();c.translate(w/2,h/2);c.scale(k*T1.m,k);const x=470+(s.r.includes('stoppet')&&t>1.3?104+(Math.max(0,t-2.2))*28:t*v),halt=s.z=='bein'?Math.abs(Math.sin(t*5))*.09:0;c.translate(-Math.min(x+40,760),-325);c.drawImage(bg(s.k=='rein'?'fjell':'li'),0,0,1000,560);const z=SP[s.k].h*3300/70/100;c.translate(x,362);c.scale(z,z);if(!calm)c.rotate((s.z=='lunge'?.07:0)+halt);if(s.r.includes('krummet'))c.scale(.9,1.05);drawSide(c,s.k,{male:s.m,moving:t>0,walk:t*(v>60?13:5)});return}
+ if(T1.f=='let'){c.drawImage(g,0,0,w,h*1.02*Math.max(1,w/h));c.drawImage(g,0,0,1200,1200*h/w,0,0,w,h);for(const f of T1.fot)stovel(c,f[0]*w,f[1]*h,f[2]);for(const q of T1.fnd){merke(c,q.k,q.x*w,q.y*h,q.a);if(q.ok){c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(q.x*w,q.y*h,24,0,7);c.stroke()}}return}
+ if(T1.f=='tolk'){c.fillStyle='#d9e3d2';c.fillRect(0,0,w,h);const[z,X,Y]=tk(w,h);c.translate(X,Y);c.scale(z*T1.m,z);drawSide(c,s.k,{male:s.m});if(T1.tr){const v=SP[s.k].v;c.fillStyle='#ffffff50';c.fill(SP[s.k].b);if(s.z=='lunge')eli(c,v[0],v[1],v[2],v[3],'#e04a4acc');if(s.z=='buk')eli(c,-14,-71,20,15,'#8a7a2acc');if(s.z=='hode')eli(c,s.k=='elg'?86:80,s.k=='elg'?-96:-126,14,9,'#e04a4acc');if(s.z=='bein'){const x=s.k=='elg'?30:-49;eli(c,x,-40,12,22,'#e04a4a99')}if(T1.mk){c.strokeStyle='#14251f';c.lineWidth=1.8;c.beginPath();c.arc(T1.mk[0],T1.mk[1],5,0,7);c.stroke()}}return}
+ const k=Math.min(w/330,1.5),q=T1.sp&&T1.sp[Math.min(T1.i,T1.sp.length-1)];if(!q){c.drawImage(g,0,0,w,h);return}
+ const p=T1.i?T1.sp[T1.i-1]:{x:0,y:40};T1.cy+=(p.y-T1.cy)*(calm?1:.09);c.translate(w/2,h*.72);c.scale(k,k);c.translate(0,-T1.cy);const y0=Math.floor((T1.cy-700)/900);for(let i=y0;i<y0+4;i++)c.drawImage(g,-Math.max(300,w/k/2),i*900,Math.max(600,w/k),900);
+ for(const f of T1.fot)stovel(c,f[0],f[1],f[2]);T1.sp.forEach((m,i)=>{if(i<=T1.i){merke(c,m.k,m.x,m.y,m.a);if(m.ok){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(m.x,m.y,22,0,7);c.stroke()}}});
+ if(s.hd){const a=Math.atan2(q.x-p.x,-(q.y-p.y));hundO(c,p.x+Math.sin(a)*34,p.y-Math.cos(a)*34+10,T1.i<T1.sp.length?a:0)}}
+
+/* ---------- Forside ---------- */
+function hero(){const cn=$('hero');if(!cn.clientWidth)return;const c=cn.getContext('2d'),[w,h]=fit(cn,c),k=Math.max(w/900,h/330);c.save();c.translate(w/2,h*.92);c.scale(k,k);c.translate(-500,-395);c.drawImage(bg('li'),0,0,1000,560);
+ const m=c.createLinearGradient(0,220,0,350);m.addColorStop(0,'#eef0dd00');m.addColorStop(.75,'#eef0ddb0');m.addColorStop(1,'#eef0dd20');c.fillStyle=m;c.fillRect(0,220,1000,130);
+ animal(c,E('hjort',488,{male:1,y:380}),0,31);c.restore()}
+const ro=new ResizeObserver(()=>{if(mode=='home')hero();else if(mode=='sikt')draw();else fdraw()});ro.observe($('fst'));ro.observe($('hero'));ro.observe($('stage'));
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))home()});
+$('m-sikt').onclick=startSikt;$('m-sok').onclick=startSok;$('m-hag').onclick=startHagle;$('m-art').onclick=startArt;$('m-ov').onclick=pickCat;$('m-eks').onclick=startEks;$('m-tid').onclick=startTid;$('m-rep').onclick=startRep;$('m-klar').onclick=startKlar;$('m-forv').onclick=startForv;
+if(!S.v2){S.v2=1;for(const i of S.feil)if(Q[i])S.rep[i]=S.rep[i]||[0,idag()];save()}
+const boot=d=>{stats();hero();if(d&&d.Z&&d.Z.l&&d.Z.l.every(gyldig)){Z=d.Z;show('quiz');if(Z.t=='eks')clock();render()}};
+boot();
+}
+if('serviceWorker'in navigator&&location.protocol=='https:'||location.hostname=='localhost')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
+ /* Lagt på hjemskjermen: hent alle foto, så spillet virker uten nett */
+ if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)r.active.postMessage('alt')}).catch(()=>{});
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@ Gratis, uoffisielt øvingsspill til den norske jegerprøven. Uten reklame, innlo
 - **I siktet:** vurder situasjonen, og skyt, vent eller la gå
 - **Haglejakt og ettersøk:** hold, skuddfelt, skuddtegn og plikter
 - **Arter:** 90 foto, forvekslingsarter og hint
-- **Teori:** 203 spørsmål, jakttider, tentamen og daglig repetisjon
+- **Teori:** 236 spørsmål, jakttider, tentamen og daglig repetisjon
 
 Spillet er ikke laget av eller godkjent av NJFF eller Miljødirektoratet. Kontroller alltid mot kursboka og gjeldende regler.
 

@@ -33,9 +33,14 @@ a{color:var(--ink)}
 .modes{display:grid;gap:10px;margin:12px 0 26px}
 .modes button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:14px 16px}
 .modes b{font:700 24px/1.1 "Barlow Condensed",Barlow,sans-serif}
-.modes span{grid-column:1;font-weight:400;font-size:15px;color:var(--mut)}
+.modes span{grid-column:1;font-weight:400;font-size:17px;line-height:1.35;color:var(--mut)}
 .modes .go span{color:#3d1c07}
-.modes i:empty{display:none}.modes i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:15px;text-align:right}
+.modes i:empty{display:none}.modes i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:16px;text-align:right}
+.und{color:var(--mut);font-size:17px;margin-top:4px}
+#guide{background:var(--deep);border-radius:12px;padding:18px 16px;margin:18px 0 26px}#guide .modes{margin:14px 0 6px;counter-reset:st}
+#guide .modes button{grid-template-columns:40px 1fr auto}#guide .modes button::before{counter-increment:st;content:counter(st);grid-row:1/3;align-self:center;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#14312b;font-weight:700;font-size:18px}
+#guide .modes b,#guide .modes span{grid-column:2}#guide .modes i{grid-column:3}#guide .ferdig::before{background:var(--ok)}#guide .ferdig b{color:var(--mut);font-size:20px;align-self:center;grid-row:1/3}#guide .ferdig span{display:none}.modes button[hidden]{display:none}
+#g-skjul{background:none;border:0;color:var(--mut);text-decoration:underline;font-weight:500;padding:6px 0}
 .note{font-size:15px;color:var(--mut);display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
 </style>
 <main id="home" class="view on">
@@ -43,24 +48,27 @@ a{color:var(--ink)}
   <div class="wrap">
     <h1>Jegertrening</h1>
     <p class="mut">Øv til jegerprøven med reglene som gjelder etter 1. juli 2026.</p>
+    <section id="guide" hidden aria-labelledby="g-h"><h2 id="g-h">Ny her?</h2><p class="und">Ta disse tre stegene først. Det tar omtrent ti minutter.</p>
+      <div class="modes"><button id="g-1"><b>Svar på 5 spørsmål</b><span>Du får svar og forklaring med en gang.</span><i></i></button><button id="g-2"><b>Se gjennom siktet</b><span>Skal du skyte, eller la dyret gå?</span><i></i></button><button id="g-3"><b>Lag en plan</b><span>Legg inn når du har eksamen.</span><i></i></button></div>
+      <button id="g-skjul">Skjul dette</button></section>
     <div class="modes" style="margin:18px 0 26px">
-      <button id="m-rep"><b>Dagens repetisjon</b><span>Det du svarte feil på, tilbake etter 1, 3 og 7 dager.</span><i id="s-rep"></i></button>
-      <button id="m-klar"><b>Hvor klar er du?</b><span>Svakeste emner, og hva du bør øve på i dag.</span><i id="s-klar"></i></button>
+      <button id="m-rep"><b>Dagens repetisjon</b><span>Spørsmål du svarte feil på. Prøv dem på nytt.</span><i id="s-rep"></i></button>
+      <button id="m-klar"><b>Hvor klar er du?</b><span>Se hva du bør øve på i dag, og hvor lenge det er til eksamen.</span><i id="s-klar"></i></button>
     </div>
-    <h2>Ute på jakt</h2>
+    <h2>Ute på jakt</h2><p class="und">Lær ved å spille.</p>
     <div class="modes">
-      <button class="go" id="m-sikt"><b>I siktet</b><span>Se dyret gjennom kikkertsiktet. Skyt, vent eller la gå.</span><i id="s-sikt"></i></button>
-      <button id="m-sok"><b>Ettersøk</b><span>Les skuddtegn, tolk treffet og følg sporet.</span><i id="s-sok"></i></button>
-      <button id="m-hag"><b>Haglejakt</b><span>Rype, and og due i fart. Bedøm hold og skuddfelt.</span><i id="s-hagle"></i></button>
-      <button id="m-art"><b>Hvilken art er det?</b><span>Kjenn igjen fugl og dyr på ekte foto.</span><i id="s-art"></i></button>
-      <button id="m-forv"><b>Forvekslingsarter</b><span>To bilder side om side. Trykk på riktig art.</span><i id="s-forv"></i></button>
+      <button class="go" id="m-sikt"><b>I siktet</b><span>Se dyret gjennom siktet. Skyt, vent eller la det gå.</span><i id="s-sikt"></i></button>
+      <button id="m-sok"><b>Ettersøk</b><span>Finn ut hvor dyret ble truffet, og følg sporet.</span><i id="s-sok"></i></button>
+      <button id="m-hag"><b>Haglejakt</b><span>Fugl i fart. Skyt, eller la den gå.</span><i id="s-hagle"></i></button>
+      <button id="m-art"><b>Hvilken art er det?</b><span>Se et ekte foto, og velg riktig navn.</span><i id="s-art"></i></button>
+      <button id="m-forv"><b>Forvekslingsarter</b><span>To arter som ligner. Trykk på riktig bilde.</span><i id="s-forv"></i></button>
     </div>
-    <h2>Teori</h2>
+    <h2>Teori</h2><p class="und">Spørsmål og fakta til eksamen.</p>
     <div class="modes">
-      <button id="m-ov"><b>Øving</b><span>Ett spørsmål om gangen, med forklaring.</span><i id="s-ov"></i></button>
-      <button id="m-vaap"><b>Kjenn våpenet</b><span>Velg rifle eller hagle, og lær navnet på delene.</span><i id="s-vaap"></i></button>
-      <button id="m-tid"><b>Er det jakttid?</b><span>Art og dato. Flest mulig på 60 sekunder.</span><i id="s-tid"></i></button>
-      <button id="m-eks"><b>Tentamen</b><span>50 spørsmål, åtte av dem med foto. 50 minutter, 40 riktige.</span><i id="s-eks"></i></button>
+      <button id="m-ov"><b>Øving</b><span>Velg et emne. Du får forklaring på hvert svar.</span><i id="s-ov"></i></button>
+      <button id="m-vaap"><b>Kjenn våpenet</b><span>Lær hva delene på rifle og hagle heter.</span><i id="s-vaap"></i></button>
+      <button id="m-tid"><b>Er det jakttid?</b><span>Kan dyret jaktes på denne datoen? Du har 60 sekunder.</span><i id="s-tid"></i></button>
+      <button id="m-eks"><b>Tentamen</b><span>Prøveeksamen med 50 spørsmål. Du består med 40 riktige.</span><i id="s-eks"></i></button>
     </div>
     <div class="note">
       <p>Spørsmålene er laget for øving og er ikke de offisielle eksamensspørsmålene. Kontroller alltid mot kursboka og gjeldende regler.</p>
@@ -147,9 +155,9 @@ a{color:var(--ink)}
 .over{width:46%;margin:0 0 8px 8px;border-radius:6px;background:#dfe9e3}.ram{fill:none;stroke:#14312b;stroke-width:9}
 .strek{fill:none;stroke:#0c211d;stroke-width:4}.prikk{fill:#fff;stroke:#0c211d;stroke-width:4}
 .vpek{display:grid;background:#c9d8d0;border-radius:0 0 8px 8px;padding:0 0 8px}.vpek button{margin:0 5px;padding:8px 2px;min-height:56px;display:grid;justify-items:center;align-content:center;gap:2px}.vpek b{font-size:22px}.vpek small{font-size:12px;font-weight:500;overflow-wrap:anywhere}.vpek button:disabled{color:var(--ink);opacity:1}.vpek .r{background:#2f5a27;border-color:var(--ok)}.vpek .w{background:#6b2b1f;border-color:var(--bad)}
-.vvalg{display:grid;gap:12px}.vvalg button{padding:0;overflow:hidden;text-align:left}.vvalg svg{background:#c9d8d0}.vvalg span{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 14px 12px}.vvalg b{font-size:20px}.vvalg i{font-style:normal;font-size:15px}.vvalg small{grid-column:1/3;font-size:15px;font-weight:400;color:var(--mut)}
+.vvalg{display:grid;gap:12px}.vvalg button{padding:0;overflow:hidden;text-align:left}.vvalg svg{background:#c9d8d0}.vvalg span{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 14px 12px}.vvalg b{font-size:20px}.vvalg i{font-style:normal;font-size:15px}.vvalg small{grid-column:1/3;font-size:16px;font-weight:400;color:var(--mut)}
 .vdl{display:flex;flex-wrap:wrap;gap:8px}.vdl button{font-size:16px;padding:8px 14px}.vdl [aria-pressed=true]{border-color:var(--ink);background:#33655a}
-.emner{display:grid;gap:18px;margin-top:12px}.emner>div{display:grid;grid-template-columns:1fr auto;gap:4px 12px}.emner .bar{grid-column:1/3;margin:0}.emner .mut{grid-column:1/3;font-size:15px}
+.emner{display:grid;gap:18px;margin-top:12px}.emner>div{display:grid;grid-template-columns:1fr auto;gap:4px 12px}.emner .bar{grid-column:1/3;margin:0}.emner .mut{grid-column:1/3;font-size:16px}
 </style>
 <section id="felt" class="view" aria-label="Spill">
   <div class="hud"><button data-home>Avslutt</button><p><b id="f-t"></b><span id="f-s" class="mut"></span></p><button id="snd2" aria-pressed="true">Lyd på</button></div>
@@ -974,7 +982,7 @@ function fire(){if(!G||!G.on)return;const s=G.s,t=G.t,[sx,sy]=sway(),wx=G.ax+sx,
  for(const e of s.e(t)){const z=size(e,s.m);const x=(wx-e.x)/z/e.sx,y=(wy-e.y)/z;const q=e.pose=='side'?zone(e.k,x,y):(Math.abs(x)<23&&y<0&&y>-145?'ende':null);if(q&&!(e.swim&&y>-78)&&!(e.ligg&&y>-46))hit={e,x,y,q}}
  const why=s.never||s.ok(t);G.on=false;G.shot={t,hit,why,wx,wy};$('shint').hidden=true;smsg('');bang();G.kick=1;cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick)}
 const ZT={hode:'Treffet satt i hode- eller halsområdet. Det er et lite mål med stor fare for skadeskyting.',lar:'Treffet satt for langt bak, i låret.',vom:'Treffet satt for langt bak, i vom- eller leverområdet.',bein:'Treffet satt i beinet.',rygg:'Treffet satt for høyt, over lungene.',bog:'Treffet satt i bogpartiet, utenfor det beste området.'};
-function finish(sh,auto){const s=G.s;cancelAnimationFrame(raf);smsg('');$('shint').hidden=true;let p=0,cl,h,tx,hit=sh&&sh.hit;
+function finish(sh,auto){const s=G.s;if(iGuide())steg(2);cancelAnimationFrame(raf);smsg('');$('shint').hidden=true;let p=0,cl,h,tx,hit=sh&&sh.hit;
  if(!sh){if(s.never){p=100;cl='v-ok';h='Riktig, la gå';tx=s.never}else{p=20;cl='v-half';h=auto?'Dyret gikk':'Trygt valg';tx='Det er aldri feil å la være når du er i tvil. Her kom det likevel en god skuddsjanse. '+s.good}}
  else if(sh.why){cl='v-bad';h=s.never?'Her skulle du latt være':'For tidlig eller for sent';tx=sh.why+(hit?'':' Skuddet bommet, men valget var likevel feil.')}
  else if(!hit){cl='v-bad';h='Bom';tx='Situasjonen var god, men skuddet traff ikke. Du må likevel undersøke skuddstedet før du regner det som bom.'}
@@ -1047,13 +1055,17 @@ let ign=0;const iSpill=()=>{try{return history.state&&history.state.spill}catch{
 addEventListener('popstate',()=>{if(ign){ign=0;if(mode!='home')innH();return}if(mode=='home')return;const D=document.querySelector('dialog[open]');if(D){D.close();return innH()}if(midt()){innH();return spor()}home()});
 const home=()=>{clearInterval(timer);if(iSpill()&&!ign){ign=1;history.back()}Z=null;okt();G=null;F=H1=T1=Ar=null;Fv=null;show('home');stats();hero()};
 function show(v){mode=v;if(v!='home')innH();for(const x of['home','sikt','quiz','felt'])$(x).classList.toggle('on',x==v);scrollTo(0,0)}
-function stats(){const n=Object.values(S.sett).filter(Boolean).length;{const d=forfalt().length,v=Object.keys(S.rep).filter(finnes).length;$('s-rep').textContent=d?`${d} klare`:v?'Ingen i dag':'';const e=anslag();const g=dagerIgjen();$('s-klar').textContent=[e.nok?`Ca. ${e.sum} av 50`:'',g>0?`${g} ${g==1?'dag':'dager'} igjen`:g===0?'I dag!':''].filter(Boolean).join('\n')}for(const k of['sikt','sok','hagle','art','forv'])$('s-'+k).textContent=S[k]?`Best ${S[k]} %`:'';$('s-ov').textContent=n?`${n} av ${Q.length}`:`${Q.length} spørsmål`;{const b=Object.keys(S.vb||{}).length;$('s-vaap').textContent=b?`${b} av ${Object.keys(VAAP).length} våpen`:''}$('s-tid').textContent=S.tid?`Best ${km(S.tid)}`:'';$('s-eks').textContent=S.eks?`Best ${S.eks}`:''}
+/* Veiviser for nye brukere: tre steg. Skjules når alle er gjort, når du trykker Skjul, eller hvis du alt har øvd en del. */
+const steg=n=>{const g=S.guide=S.guide||{};if(!g[n]){g[n]=1;save()}},iGuide=()=>!(S.guide&&(S.guide.av||S.guide[1]&&S.guide[2]&&S.guide[3]))&&(S.guide||Object.keys(S.sett).length+Object.keys(S.asett).length<10);
+function guide(){const on=!!iGuide(),g=S.guide||{};$('guide').hidden=!on;$('m-sikt').classList.toggle('go',!on);if(!on)return;const neste=[1,2,3].find(n=>!g[n]);for(const n of[1,2,3]){const b=$('g-'+n);b.className=g[n]?'ferdig':n==neste?'go':'';b.querySelector('i').textContent=g[n]?'Gjort':''}}
+const LETTE=[132,9,71,4,202],startFem=()=>{show('quiz');Z={t:'ov',k:'start',i:0,l:LETTE.map(i=>mk(Q[i]))};render()};
+function stats(){const n=Object.values(S.sett).filter(Boolean).length;{const d=forfalt().length,v=Object.keys(S.rep).filter(finnes).length;$('m-rep').hidden=!v;$('s-rep').textContent=d?`${d} i dag`:v?'Ingen i dag':'';guide();const e=anslag();const g=dagerIgjen();$('s-klar').textContent=[e.nok?`Ca. ${e.sum} av 50`:'',g>0?`${g} ${g==1?'dag':'dager'} igjen`:g===0?'I dag!':''].filter(Boolean).join('\n')}for(const k of['sikt','sok','hagle','art','forv'])$('s-'+k).textContent=S[k]?`Best ${S[k]} %`:'';$('s-ov').textContent=n?`${n} av ${Q.length}`:`${Q.length} spørsmål`;{const b=Object.keys(S.vb||{}).length;$('s-vaap').textContent=b?`${b} av ${Object.keys(VAAP).length} våpen`:''}$('s-tid').textContent=S.tid?`Best ${km(S.tid)}`:'';$('s-eks').textContent=S.eks?`Best ${S.eks}`:''}
 function pickCat(){show('quiz');const row=(k,n,t)=>`<button data-c="${k}" ${n?'':'disabled'}><span>${t}</span><span class="mut">${n}</span></button>`;S.feil=S.feil.filter(i=>Q[i]);
  box.innerHTML=`<div class="top"><button data-home>Avslutt</button></div><h2>Hva vil du øve på?</h2><p class="mut" style="margin-top:8px">Du får 15 spørsmål om gangen. Nye og feil kommer først.</p><div class="cats">${row('alle',Q.length,'Blandet')}${S.feil.length?row('feil',S.feil.length,'Dem jeg svarte feil på'):''}${Object.entries(CAT).map(([k,t])=>row(k,Q.filter(q=>q.c==k).length,t)).join('')}</div>`;
  box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;const l=k=='alle'?Q:k=='feil'?Q.filter(q=>S.feil.includes(q.id)):Q.filter(q=>q.c==k);startOv(k,l)})}
 function startOv(k,l){show('quiz');Z={t:'ov',i:0,l:k=='alle'?shuf([...shuf(l).slice(0,12).map(mk),...shuf(ART).slice(0,3).map(fq)]):shuf(l).sort((a,b)=>ovp(a)-ovp(b)).slice(0,15).map(mk)};Z.k=k;render()}
 const ovp=q=>S.sett[q.id]==null?0:S.sett[q.id]?2:1;
-function startRep(){show('quiz');const l=forfalt().slice(0,20);if(!l.length){const nx=Object.keys(S.rep).filter(finnes).map(k=>S.rep[k][1]-idag()).sort((a,b)=>a-b);box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>Ingenting å repetere i dag</h2><p style="margin-top:12px">${nx.length?`${nx.length} ${nx.length==1?'svar venter':'svar venter'}. ${nx[0]==1?'De første kommer i morgen.':`De første kommer om ${nx[0]} dager.`}`:'Når du svarer feil på et spørsmål eller en art, kommer det tilbake her etter 1, 3 og 7 dager.'}</p><div class="nav"><button class="go" id="om">Øv på noe nytt</button></div>`;$('om').onclick=pickCat;return}
+function startRep(){show('quiz');const l=forfalt().slice(0,20);if(!l.length){const nx=Object.keys(S.rep).filter(finnes).map(k=>S.rep[k][1]-idag()).sort((a,b)=>a-b);box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>Ingenting å repetere i dag</h2><p style="margin-top:12px">${nx.length?`${nx.length} ${nx.length==1?'svar venter':'svar venter'}. ${nx[0]==1?'De første kommer i morgen.':`De første kommer om ${nx[0]} dager.`}`:'Svarer du feil på noe, kommer det tilbake her dagen etter. Du får det igjen et par ganger senere, til det sitter.'}</p><div class="nav"><button class="go" id="om">Øv på noe nytt</button></div>`;$('om').onclick=pickCat;return}
  Z={t:'rep',i:0,l:shuf(l).map(k=>k.startsWith('a:')?fq(ANAVN[k.slice(2)]):mk(Q[k]))};render()}
 const NF=8; /* fotospørsmål i tentamen, tatt av kvoten for arter */
 function startEks(){show('quiz');Z={t:'eks',i:0,til:Date.now()+3e6,l:shuf([...Object.keys(KV).flatMap(k=>shuf(Q.filter(q=>q.c==k)).slice(0,KV[k]-(k=='a'?NF:0))).map(mk),...shuf(ART).slice(0,NF).map(fq)])};clock();render()}
@@ -1065,11 +1077,11 @@ function render(){okt();const it=Z.l[Z.i],q=qof(it),eks=Z.t=='eks',sv=it.a!=null
  if($('hk'))$('hk').onclick=()=>{if(q.img&&!it.h)it.h=1;else{it.h=2;it.kutt=en([1,2])}render()};
  if($('forr'))$('forr').onclick=()=>{Z.i--;Z.sure=0;render()};
  if($('nest'))$('nest').onclick=()=>{if(Z.i<n-1){Z.i++;render();scrollTo(0,0)}else if(eks&&igjen&&!Z.sure){Z.sure=1;Z.i=Z.l.findIndex(x=>x.a==null);if(Z.i==n-1)render();else{render();const p=document.createElement('p');p.className='ex';p.textContent=`Du har ${igjen} ubesvarte spørsmål. Dette er det første.`;box.append(p);Z.sure=0}}else lever()}}
-function lever(){Z.done=1;okt();{const D=$('avbr');D.open&&D.close()}clearInterval(timer);const eks=Z.t=='eks',r=Z.l.filter(x=>x.a===0).length,n=Z.l.length,f=Z.l.filter(x=>x.a!==0);if(eks){Z.l.forEach(x=>mark(x.id,x.a===0));S.eks=Math.max(S.eks,r);save()}
+function lever(){Z.done=1;const fem=Z.k=='start';if(fem)steg(1);okt();{const D=$('avbr');D.open&&D.close()}clearInterval(timer);const eks=Z.t=='eks',r=Z.l.filter(x=>x.a===0).length,n=Z.l.length,f=Z.l.filter(x=>x.a!==0);if(eks){Z.l.forEach(x=>mark(x.id,x.a===0));S.eks=Math.max(S.eks,r);save()}
  const kat=Object.entries(CAT).map(([k,t])=>{const l=Z.l.filter(x=>qof(x).c==k);return l.length?`<dt>${t}</dt><dd>${l.filter(x=>x.a===0).length} av ${l.length}</dd>`:''}).join('');
  box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>${eks?(r>=40?'Bestått':'Ikke bestått denne gangen'):'Økten er ferdig'}</h2><p class="big">${r} av ${n}</p>${eks?'<p class="mut">Du trenger 40 riktige av 50.</p>':(m=>m?`<p class="mut">${m} av de riktige var med hint.</p>`:'')(Z.l.filter(x=>x.a===0&&x.h).length)}<dl class="facts" style="margin-top:16px">${kat}</dl>${f.length?`<div class="rev"><h3>Dette bør du repetere</h3><p class="mut">Disse kommer tilbake i Dagens repetisjon i morgen.</p>${f.map(x=>{const q=qof(x);return`<div><b>${esc(q.q)}</b>${q.img?fbilde(q.img,'foto lite'):''}<span class="v-ok">${esc(q.o[0])}</span>${x.a>0?`<span class="v-bad">Du svarte: ${esc(q.o[x.a])}</span>${hvorfor(x,x.a)?`<span>${esc(hvorfor(x,x.a))}</span>`:''}`:''}<span class="mut">${esc(q.e)}</span>${q.img?`<span class="src">${fkilde(q.img)}</span>`:''}${mld(q.q+' Fasit: '+q.o[0]+(q.img?' (bilde '+q.img+')':' (nr. '+x.id+')'))}</div>`}).join('')}</div>`:''}<div class="nav"><button class="go" id="om">${eks?'Ny tentamen':'Øv mer'}</button>${eks?'':'<button id="ovk">Velg emne</button>'}</div><div class="nav">${n>=5?delk(`Jeg fikk ${r} av ${n} på ${eks?'tentamen':'øving'} til jegerprøven i Jegertrening. Slår du meg?`):''}</div>`;
  const rf=Z.l.filter(x=>x.f&&x.a===0);if(eks&&rf.length){const p=document.createElement('p');p.className='src';p.style.marginTop='18px';p.innerHTML='Øvrige foto i tentamen: '+rf.map(x=>fkilde(x.f).slice(6)).join('. ')+'.';box.append(p)}
- $('om').onclick=eks?startEks:()=>{const k=Z.k,l=k=='alle'?Q:k=='feil'?S.feil.map(i=>Q[i]).filter(Boolean):Q.filter(q=>q.c==k);k&&l.length?startOv(k,l):pickCat()};if($('ovk'))$('ovk').onclick=pickCat;scrollTo(0,0)}
+ if(fem&&iGuide()&&!S.guide[2]){$('om').textContent='Neste: siktet';$('om').onclick=startSikt}else $('om').onclick=eks?startEks:()=>{const k=Z.k,l=k=='alle'?Q:k=='feil'?S.feil.map(i=>Q[i]).filter(Boolean):Q.filter(q=>q.c==k);k&&k!='start'&&l.length?startOv(k,l):pickCat()};if($('ovk'))$('ovk').onclick=pickCat;scrollTo(0,0)}
 
 /* ---------- Hvor klar er du? Anslaget er riktige svar per emne, trukket mot ren gjetting når du har svart på lite ---------- */
 function anslag(){const gj=(r,n)=>(r+4/3)/(n+4),em={};let sum=0,tot=0;
@@ -1079,15 +1091,15 @@ function anslag(){const gj=(r,n)=>(r+4/3)/(n+4),em={};let sum=0,tot=0;
  return{em,sum:Math.round(sum),tot,nok:tot>=20}}
 function datoboks(){const g=dagerIgjen(),m=maal(),gj=S.dag&&S.dag.d==idag()?S.dag.n:0;
  return`<div class="ex dato"><label for="edato"><b>Når har du eksamen?</b></label><input type="date" id="edato" value="${S.dato||''}">${g==null?'<p class="mut">Legg inn datoen, så får du et mål for hver dag.</p>':g<0?'<p>Datoen har vært. Skal du opp på nytt, legger du inn en ny.</p>':g==0?'<p>Eksamen er i dag. Lykke til!</p>':m.ig?`<p><b>${g} ${g==1?'dag':'dager'} igjen.</b> Svar på omtrent ${m.n} om dagen, så rekker du ${m.n<60?'alt du ikke kan ennå':'mye av det du ikke kan ennå'}${g>10?', med noen dager til repetisjon':''}.</p><p class="mut">I dag: ${gj} av ${m.n}${gj>=m.n?'. Dagens mål er nådd.':''}</p>`:`<p><b>${g} ${g==1?'dag':'dager'} igjen.</b> Du har svart riktig på alt. Hold det ved like med tentamen og repetisjon.</p>`}</div>`}
-function startKlar(){show('quiz');const e=anslag(),d=forfalt().length,sv=Object.keys(CAT).sort((a,b)=>e.em[a].p-e.em[b].p),w=sv[0],ov=k=>()=>startOv(k,Q.filter(q=>q.c==k).sort((a,b)=>(a.id in S.sett?1+S.sett[a.id]:R())-(b.id in S.sett?1+S.sett[b.id]:R())).slice(0,15));
- const gj=[];if(d)gj.push([`Dagens repetisjon`,`${d} ${d==1?'svar er klart':'svar er klare'} for ny runde.`,startRep]);
+function startKlar(){show('quiz');if(iGuide())steg(3);const e=anslag(),d=forfalt().length,sv=Object.keys(CAT).sort((a,b)=>e.em[a].p-e.em[b].p),w=sv[0],ov=k=>()=>startOv(k,Q.filter(q=>q.c==k).sort((a,b)=>(a.id in S.sett?1+S.sett[a.id]:R())-(b.id in S.sett?1+S.sett[b.id]:R())).slice(0,15));
+ const gj=[];if(d)gj.push([`Dagens repetisjon`,`${d} ${d==1?'spørsmål':'spørsmål'} du svarte feil på.`,startRep]);
  gj.push([CAT[w],e.em[w].n?`Svakeste emne nå. Nye og feil spørsmål først.`:'Du har ikke svart på noe her ennå.',ov(w)]);
  const sp=[['sikt','I siktet',startSikt],['sok','Ettersøk',startSok],['hagle','Haglejakt',startHagle],['art','Hvilken art er det?',startArt],['forv','Forvekslingsarter',startForv]].sort((a,b)=>(S[a[0]]||0)-(S[b[0]]||0))[0];
  if(e.nok&&e.sum>=36)gj.push(['Tentamen','Du ligger nær kravet. Prøv deg på tid.',startEks]);
  if((S[sp[0]]||0)<90)gj.push([sp[1],S[sp[0]]?`Beste runde er ${S[sp[0]]} %.`:'Ikke prøvd ennå.',sp[2]]);
- box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>Hvor klar er du?</h2>${e.nok?`<p class="big">${e.sum} av 50</p><p>${e.sum>=43?'Du ligger godt over kravet på 40.':e.sum>=40?'Du ligger rundt kravet på 40, så litt margin er lurt.':'Kravet er 40. Emnene øverst i lista gir mest å hente.'}</p><p class="mut" style="margin-top:6px">Dette er et anslag ut fra siste svar på ${e.tot} spørsmål og arter. Det blir sikrere jo flere du svarer på.</p>`:`<p style="margin-top:12px">Svar på minst 20 spørsmål eller arter, så får du et anslag for tentamen. Du har svart på ${e.tot}.</p>`}
+ box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>Hvor klar er du?</h2>${e.nok?`<p class="big">${e.sum} av 50</p><p>${e.sum>=43?'Du ligger godt over kravet på 40.':e.sum>=40?'Du ligger rundt kravet på 40, så litt margin er lurt.':'Kravet er 40. Emnene øverst i lista gir mest å hente.'}</p><p class="mut" style="margin-top:6px">Dette er et anslag ut fra siste svar på ${e.tot} spørsmål og arter. Det blir sikrere jo flere du svarer på.</p>`:`<p style="margin-top:12px">Når du har svart på 20 spørsmål, ser du her hvor mange riktige du trolig får på eksamen. Du har svart på ${e.tot}.</p>`}
  ${datoboks()}<h3 style="margin-top:26px">Gjør dette i dag</h3><div class="modes">${gj.slice(0,3).map((g,i)=>`<button data-g="${i}" class="${i?'':'go'}"><b>${g[0]}</b><span>${g[1]}</span></button>`).join('')}</div>
- <h3>Emnene, svakest først</h3><div class="emner">${sv.map(k=>{const m=e.em[k],p=m.n?Math.round(m.r/m.n*100):0;return`<div><b>${CAT[k]}</b><span>${m.n?p+' % riktig':'Ikke prøvd'}</span><div class="bar"><i style="width:${p}%"></i></div><span class="mut">${m.n} av ${m.a} prøvd. Teller ${KV[k]} av 50 i tentamen her.</span></div>`}).join('')}</div>`;
+ <h3>${e.tot?'Emnene, svakest først':'Emnene'}</h3><div class="emner">${sv.map(k=>{const m=e.em[k],p=m.n?Math.round(m.r/m.n*100):0;return`<div><b>${CAT[k]}</b><span>${m.n?p+' % riktig':'Ikke prøvd'}</span><div class="bar"><i style="width:${p}%"></i></div><span class="mut">${m.n} av ${m.a} spørsmål prøvd. Du får ${KV[k]} av disse i tentamen.</span></div>`}).join('')}</div>`;
  $('edato').onchange=e=>{const v=e.target.value;if(v)S.dato=v;else delete S.dato;save();startKlar()};
  box.querySelectorAll('[data-g]').forEach(b=>b.onclick=gj[b.dataset.g][2])}
 
@@ -1595,7 +1607,7 @@ function hero(){const cn=$('hero');if(!cn.clientWidth)return;const c=cn.getConte
  animal(c,E('hjort',488,{male:1,y:380}),0,31);c.restore()}
 const ro=new ResizeObserver(()=>{if(mode=='home')hero();else if(mode=='sikt')draw();else fdraw()});ro.observe($('fst'));ro.observe($('hero'));ro.observe($('stage'));
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))midt()?spor():home()});
-$('m-sikt').onclick=startSikt;$('m-sok').onclick=startSok;$('m-hag').onclick=startHagle;$('m-art').onclick=startArt;$('m-ov').onclick=pickCat;$('m-eks').onclick=startEks;$('m-tid').onclick=startTid;$('m-rep').onclick=startRep;$('m-klar').onclick=startKlar;$('m-forv').onclick=startForv;$('m-vaap').onclick=startVaap;
+$('g-1').onclick=startFem;$('g-2').onclick=startSikt;$('g-3').onclick=startKlar;$('g-skjul').onclick=()=>{(S.guide=S.guide||{}).av=1;save();guide()};$('m-sikt').onclick=startSikt;$('m-sok').onclick=startSok;$('m-hag').onclick=startHagle;$('m-art').onclick=startArt;$('m-ov').onclick=pickCat;$('m-eks').onclick=startEks;$('m-tid').onclick=startTid;$('m-rep').onclick=startRep;$('m-klar').onclick=startKlar;$('m-forv').onclick=startForv;$('m-vaap').onclick=startVaap;
 if(!S.v2){S.v2=1;for(const i of S.feil)if(Q[i])S.rep[i]=S.rep[i]||[0,idag()];save()}
 const boot=()=>{try{history.replaceState(null,'')}catch{}stats();hero();const z=hentOkt();if(z){Z=z;show('quiz');if(Z.t=='eks'&&Z.til<=Date.now())return lever();if(Z.t=='eks')clock();render();const p=document.createElement('p');p.className='ex';p.setAttribute('role','status');p.textContent=(Z.t=='eks'?'Tentamen':'Øvingen')+' fortsetter der du slapp.';box.append(p)}else{try{localStorage.removeItem(OKT)}catch{}}};
 /* Besøksteller (GoatCounter): teller åpning av siden og hvilken modus som startes. Aldri svar, resultater eller eksamensdato.

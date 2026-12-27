@@ -1,6 +1,6 @@
 # Jegertrening
 
-Gratis, uoffisielt øvingsspill til den norske jegerprøven. Uten reklame, innlogging og sporing.
+Gratis, uoffisielt øvingsspill til den norske jegerprøven. Uten reklame, innlogging og informasjonskapsler. Besøk telles med GoatCounter.
 
 - **I siktet:** vurder situasjonen, og skyt, vent eller la gå
 - **Haglejakt og ettersøk:** hold, skuddfelt, skuddtegn og plikter

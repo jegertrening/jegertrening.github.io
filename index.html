@@ -1598,6 +1598,13 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))midt()?
 $('m-sikt').onclick=startSikt;$('m-sok').onclick=startSok;$('m-hag').onclick=startHagle;$('m-art').onclick=startArt;$('m-ov').onclick=pickCat;$('m-eks').onclick=startEks;$('m-tid').onclick=startTid;$('m-rep').onclick=startRep;$('m-klar').onclick=startKlar;$('m-forv').onclick=startForv;$('m-vaap').onclick=startVaap;
 if(!S.v2){S.v2=1;for(const i of S.feil)if(Q[i])S.rep[i]=S.rep[i]||[0,idag()];save()}
 const boot=()=>{try{history.replaceState(null,'')}catch{}stats();hero();const z=hentOkt();if(z){Z=z;show('quiz');if(Z.t=='eks'&&Z.til<=Date.now())return lever();if(Z.t=='eks')clock();render();const p=document.createElement('p');p.className='ex';p.setAttribute('role','status');p.textContent=(Z.t=='eks'?'Tentamen':'Øvingen')+' fortsetter der du slapp.';box.append(p)}else{try{localStorage.removeItem(OKT)}catch{}}};
+/* Besøksteller (GoatCounter): teller åpning av siden og hvilken modus som startes. Aldri svar, resultater eller eksamensdato.
+   Lagrer ingenting på enheten, og teller ikke når nettleseren ber om å slippe sporing. */
+const TELLER='jegertrening';
+const tellBesok=(p,t,e)=>{if(location.hostname!='jegertrening.github.io'||navigator.webdriver||navigator.doNotTrack=='1'||navigator.globalPrivacyControl)return;let r='';try{r=document.referrer&&new URL(document.referrer).hostname}catch{}
+ const q=new URLSearchParams({p,t,rnd:Math.random().toString(36).slice(2)});if(e)q.set('e','true');else if(r&&r!=location.hostname)q.set('r','https://'+r+'/');new Image().src=`https://${TELLER}.goatcounter.com/count?${q}`};
+tellBesok('/','Jegertrening');
+document.addEventListener('click',e=>{const b=e.target.closest('.modes button[id^="m-"]');if(b)tellBesok('spill-'+b.id.slice(2),b.querySelector('b').textContent,1)});
 boot();
 }
 if('serviceWorker'in navigator&&location.protocol=='https:'||location.hostname=='localhost')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{

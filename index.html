@@ -592,7 +592,7 @@ function folkEtter(c,s,t,T){const f=[...s.folk(t)],q=ease(T,.1,.45)*(1-ease(T,1.
 function startEtter(){const sh=G.shot,s=G.s,h=sh.hit,b=bakgrunn(s,sh.wx,sh.wy,sh.t),es=s.e(sh.t),i0=h?es.findIndex(e=>e.k==h.e.k&&e.x==h.e.x&&e.y==h.e.y):-1;
  const vital=h&&h.q=='vital',flokk=h&&sh.why&&['Reinsflokk','To hjorter','Rein i utkanten','Kolle med kalv','To kalver'].includes(s.t);
  let nr=-1;if(flokk&&!h.e.no){let bd=1e9;es.forEach((e,i)=>{const d=Math.abs(e.x-sh.wx);if(i!=i0&&d<bd){bd=d;nr=i}});if(bd>75)nr=-1}
- const bil=b&&b.typ=='bil';const an=es.map((e,i)=>{let r='flukt';if(i==i0&&!bil)r=vital?'fall':e.swim?'flukt':{vom:'krum',lar:'halt',bein:'halt'}[h.q]||'flukt';else if(i==nr)r='halt';else if(h&&vital&&!bil&&i0>=0&&(e.f||1)<.7&&(es[i0].f||1)>.7)r='bli';return{e,r}});
+ const bil=b&&b.typ=='bil';const an=es.map((e,i)=>{let r='flukt';if(i==i0&&!bil)r=vital?'fall':e.swim?'flukt':{vom:'krum',lar:'halt',bein:'halt'}[h.q]||'flukt';else if(i==nr)r='halt';else if(h&&vital&&!bil&&i0>=0&&(e.f||1)<.7&&(es[i0].f||1)>.7)r='bli';const tr=i==i0&&!bil&&!(e.swim)?{x:h.q=='ende'?(e.pose=='rear'?-56:52):h.x,y:h.q=='ende'?clamp(h.y,-92,-62):h.y}:i==nr?{x:8,y:-76}:0;return{e,r,tr}});
  let txt=b?b.txt:'';const N=h?{hjort:'Hjorten',elg:'Elgen',rein:'Reinen',radyr:'Rådyret'}[h.e.k]:'';
  if(!b){if(s.bg=='rygg')txt='Kula forsvinner ut over kammen. Den kan gå flere kilometer, og du ser ikke hvor den lander.';
   else if(s.hund&&sh.t<10)txt='Kula strøk like forbi hunden, som sprang unna.';
@@ -602,17 +602,19 @@ function startEtter(){const sh=G.shot,s=G.s,h=sh.hit,b=bakgrunn(s,sh.wx,sh.wy,sh
   else if(vital)txt=`${N} rykker til, løper noen meter og faller.`;
   else txt=es[i0].swim?`${N} ble truffet og svømmer videre.`:{vom:`${N} krummer ryggen og går sakte bort.`,lar:`${N} slår med beina og halter av gårde.`,bein:`${N} snubler og halter av gårde.`}[h.q]||`${N} rykker til og løper mot skogen.`}
  else if(vital&&b.typ!='bil')txt='Kula gikk gjennom dyret. '+txt;
- G.et={T:0,t:sh.t,an,b,wx:sh.wx,wy:sh.wy,hit:h&&!bil,L:b||nr>=0?26:150,vid:b?b.vid:Math.max(380,0),man:0,ly:0,txt};
- if(calm)G.et.T=5;$('sikt').classList.add('etter');$('b-sk').textContent='Se fasit';smsg(b?'':txt);raf=requestAnimationFrame(tick)}
+ G.et={T:0,t:sh.t,an,b,wx:sh.wx,wy:sh.wy,hit:h&&!bil,L:b||nr>=0?26:150,vid:b?b.vid:h?250:380,man:0,ly:0,txt:h&&!bil?'Treff! '+txt:!h&&!b?'Bom. '+txt:txt};
+ if(calm)G.et.T=5;$('sikt').classList.add('etter');$('b-sk').textContent='Se fasit';smsg(b?'':G.et.txt);raf=requestAnimationFrame(tick)}
 function stegEtter(dt){const q=G.et,b=q.b;q.T+=dt;const T=q.T;if(b&&!q.ly&&T>(b.typ=='bil'?.5:.05)){q.ly=1;b.lyd?lyd(b.lyd):lyd('dunk')}if(b&&T>.7)smsg(q.txt);
  const f=q.an.find(a=>a.r=='fall');if(f&&!q.dk&&T>.35+q.L/230+.45){q.dk=1;lyd('dunk')}
- if(!q.man){let x=q.wx,y=q.wy;if(b){x=b.typ=='vindu'?b.x+10:b.x;y=b.typ=='bil'?330:b.y}else{const a=q.an.find(a=>a.r!='flukt'&&a.r!='bli');if(a){x=etterDyr(a,T).x+10;y=330}}const v=1-Math.exp(-dt*4);G.ax+=(clamp(x,190,810)-G.ax)*v;G.ay+=(clamp(y,190,450)-G.ay)*v}}
-function etterDyr(a,T){const e={...a.e},v=230,q=G.et;if(a.r=='bli')return{...e,moving:0};
+ if(!q.man){let x=q.wx,y=q.wy;if(b){x=b.typ=='vindu'?b.x+10:b.x;y=b.typ=='bil'?330:b.y}else{const a=q.an.find(a=>a.tr)||q.an.find(a=>a.r!='flukt'&&a.r!='bli');if(a){x=etterDyr(a,T).x+a.tr.x*.5*size(a.e,G.s.m);y=T<1.1?a.e.y+a.tr.y*size(a.e,G.s.m)*.8:325}}const v=1-Math.exp(-dt*4);G.ax+=(clamp(x,190,810)-G.ax)*v;G.ay+=(clamp(y,190,450)-G.ay)*v}}
+function etterDyr(a,T){const e=etterDyr0(a,T);if(a.tr)e.treff={...a.tr,t:T};return e}
+function etterDyr0(a,T){const e={...a.e},v=230,q=G.et;if(a.r=='bli')return{...e,moving:0};
  if(a.r=='fall'){const t0=.35,t1=t0+q.L/v,hop=T<t0?Math.sin(T/t0*Math.PI)*9:0;return{...e,sx:1,pose:'side',ligg:0,x:e.x+clamp((T-t0)*v,0,q.L),y:(e.ligg?362:e.y)-hop,moving:T>t0&&T<t1,fast:T>t0&&T<t1,fall:ease(T,t1,t1+.6)}}
  if(e.swim)return{...e,x:e.x+T*34};
  const d=Math.max(0,T-.25),w=a.r=='krum'?48:a.r=='halt'?120:v;return{...e,pose:'side',sx:1,ligg:0,y:(e.ligg?362:e.y)-ease(d,1,4)*8,x:e.x+d*w,moving:d>0,fast:a.r=='flukt'&&d>0,halt:a.r=='halt',krum:a.r=='krum'}}
 function etterWorld(c,s,q){const T=q.T,b=q.b;c.drawImage(bg(s.bg),0,0,1000,560);b&&sett(c,b,T);s.back&&s.back(c,q.t);
  if(s.folk)folkEtter(c,s,q.t,T);
+ if(s.bg!='vann')for(const a of q.an)if(a.tr&&T>.5){const n=etterDyr(a,T).x,z=size(a.e,s.m);for(let i=1;i<9;i++){const x=a.e.x+i*24+(i*37%11);if(x>n-10*z)break;const y=(a.e.ligg?362:a.e.y)+2+i*5%4;eli(c,x,y,1.5,.9,'#8e1712d0');if(i%2)eli(c,x+4,y+2,.9,.6,'#8e1712c0')}}
  for(const a of q.an)animal(c,etterDyr(a,T),a.r=='krum'?T*.7:T,s.m);
  s.front&&s.front(c,s.hund?(q.t<8?8+T*3:q.t+T):q.t);
  if(b&&b.typ=='bil'){const h=2.5*3300/s.m,z=h/100,yy=424,hx=-24,mx=q.wx-hx*z,x=mx-(1-ease(T,0,.5))*620+(T>.5?46*(1-Math.exp(-(T-.5)*3)):0);varebil(c,x,yy,h,T,hx,clamp((q.wy-yy)/z,-90,-30))}
@@ -637,10 +639,17 @@ function animal(c,e,t,m){const z=size(e,m);c.save();c.translate(e.x,e.y);c.scale
  if(e.fast)c.translate(0,-Math.abs(Math.sin(t*7))*14);
  if(e.fall){liggDyr(c,e);c.restore();return}
  if(e.halt)c.rotate(.05+.07*Math.sin(t*9));if(e.krum)c.rotate(.07);
- if(e.pose=='side'){c.scale(e.sx,1);drawSide(c,e.k,{...e,walk:t*(e.fast?14:5)+(e.ph||0)})}else drawEnd(c,e.k,e.pose=='rear',e.male);
+ if(e.pose=='side'){c.scale(e.sx,1);drawSide(c,e.k,{...e,walk:t*(e.fast?14:5)+(e.ph||0)});if(e.treff)treffmerke(c,e.treff)}else drawEnd(c,e.k,e.pose=='rear',e.male);
  if(e.ligg){c.strokeStyle='#7f8f49';c.lineWidth=2;c.beginPath();for(let x=-78;x<60;x+=5){c.moveTo(x,-40);c.lineTo(x+(x%3),-52-(x*7%9))}c.stroke()}
  if(e.swim){c.strokeStyle='#d5e6e6';c.lineWidth=2;c.beginPath();c.moveTo(-74,-77);c.quadraticCurveTo(0,-73,64,-78);c.moveTo(-96,-70);c.lineTo(80,-71);c.stroke()}
  c.restore()}
+/* Treffpunktet: et lite innslag med litt blod, i dyrets egne mål. m.t er tiden siden skuddet. */
+function treffmerke(c,m,dy=0){const t=m.t,g=clamp(t/.5,0,1),x=m.x,y=m.y+dy;c.save();c.lineCap='round';
+ if(t<.4){c.fillStyle='#b3261e';for(let i=0;i<7;i++){const a=i*.9+.4,d=t*(26+i%3*14);c.globalAlpha=1-t/.4;c.beginPath();c.arc(x+Math.cos(a)*d,y+Math.sin(a)*d+t*t*60,1.1,0,7);c.fill()}c.globalAlpha=1}
+ c.fillStyle='#8e1712e6';for(const[a,b,r]of[[0,0,4.6],[3.1,1.6,2.7],[-2.8,1.9,2.5],[.9,-2.6,2.3],[-1.1,3.4,2.6]]){c.beginPath();c.arc(x+a*g,y+b*g,r*(.45+.55*g),0,7);c.fill()}
+ c.strokeStyle='#8e1712cc';for(const[a,l,w]of[[-1.4,9,1.7],[1.7,6,1.3]]){const q=l*clamp((t-.25)/1.1,0,1);if(q){c.lineWidth=w;c.beginPath();c.moveTo(x+a,y+2);c.lineTo(x+a-.4,y+3+q);c.stroke()}}
+ c.fillStyle='#2b0705';c.beginPath();c.arc(x,y,1.5,0,7);c.fill();
+ const u=t/1.5;if(u<1){c.globalAlpha=1-u;c.strokeStyle='#fff';c.lineWidth=1.6;c.beginPath();c.arc(x,y,9+u*13,0,7);c.stroke()}c.restore()}
 /* Dyret segner om: forbeina gir etter først, så legger kroppen og hodet seg i graset. Kropp og hode tegnes hver for seg. */
 function liggDyr(c,e){const f=e.fall,k=e.k,s=SP[k],el=k=='elg',a=Math.min(1,f*1.7),b=clamp(f*1.7-.55,0,1),d=clamp(f*2-1,0,1),piv=el?[36,-109]:[31,-102];
  c.save();c.rotate(.13*Math.sin(Math.PI*Math.min(1,f*1.25)));const dy=22*a+22*b;
@@ -649,6 +658,7 @@ function liggDyr(c,e){const f=e.fall,k=e.k,s=SP[k],el=k=='elg',a=Math.min(1,f*1.
  const hode=P(el?'M8,-240L150,-240L150,-40L74,-40L52,-86L36,-109L34,-120L8,-124Z':'M10,-240L150,-240L150,-40L74,-40L52,-86L34,-100L32,-112L10,-130Z');
  c.save();c.beginPath();c.rect(-100,-240,260,194);c.clip();c.save();const ute=P(el?'M-120,-113L40,-113L56,-86L74,-40L150,-40L150,-20L-120,-20Z':'M-120,-107L34,-107L54,-86L74,-40L150,-40L150,-20L-120,-20Z');c.clip(ute);drawSide(c,k,{male:e.male,ligg:1});c.restore();c.restore();
  c.save();c.translate(...piv);c.rotate(.95*d);c.translate(-piv[0],-piv[1]);c.clip(hode);drawSide(c,k,{male:e.male,ligg:1});c.restore();
+ if(e.treff)treffmerke(c,e.treff);
  c.restore();
  c.strokeStyle='#8a9850';c.lineWidth=1.6;c.globalAlpha=f;c.beginPath();for(let x=-78;x<120;x+=5){c.moveTo(x,5);c.lineTo(x+(x%3),-5-(Math.abs(x)*7%8))}c.stroke();c.globalAlpha=1}
 function world(c,s,t){c.drawImage(bg(s.bg),0,0,1000,560);s.back&&s.back(c,t);s.folk&&person(c,...s.folk(t));for(const e of s.e(t))animal(c,e,t,s.m);s.front&&s.front(c,t)}

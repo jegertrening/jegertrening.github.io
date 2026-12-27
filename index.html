@@ -58,6 +58,7 @@ a{color:var(--ink)}
     <h2>Teori</h2>
     <div class="modes">
       <button id="m-ov"><b>Øving</b><span>Ett spørsmål om gangen, med forklaring.</span><i id="s-ov"></i></button>
+      <button id="m-vaap"><b>Kjenn våpenet</b><span>Velg rifle eller hagle, og lær navnet på delene.</span><i id="s-vaap"></i></button>
       <button id="m-tid"><b>Er det jakttid?</b><span>Art og dato. Flest mulig på 60 sekunder.</span><i id="s-tid"></i></button>
       <button id="m-eks"><b>Tentamen</b><span>50 spørsmål, åtte av dem med foto. 50 minutter, 40 riktige.</span><i id="s-eks"></i></button>
     </div>
@@ -139,6 +140,13 @@ a{color:var(--ink)}
 .par{display:grid;gap:10px}.par button{padding:0;overflow:hidden;display:grid;border-width:2px}.par img{display:block;width:100%;height:clamp(150px,27vh,300px);object-fit:contain;background:#050b09}
 .par span{padding:8px 12px;font-size:16px;text-align:left}.par button:disabled{color:var(--ink);opacity:1}.par .r{background:#2f5a27;border-color:var(--ok)}.par .w{background:#6b2b1f;border-color:var(--bad)}
 @media (min-width:560px){.par{grid-template-columns:1fr 1fr}}
+.vram{background:#c9d8d0;border-radius:8px;overflow:hidden;margin-bottom:14px;position:relative}.vram.pek{border-radius:8px 8px 0 0;margin:0}.vsv{display:block;width:100%;height:auto}
+.vsv .on *{fill:var(--or);stroke:#5a2205;stroke-width:1.5}.vsv .on .st{fill:none;stroke:var(--or);stroke-width:8}
+.over{width:46%;margin:0 0 8px 8px;border-radius:6px;background:#dfe9e3}.ram{fill:none;stroke:#14312b;stroke-width:9}
+.strek{fill:none;stroke:#0c211d;stroke-width:4}.prikk{fill:#fff;stroke:#0c211d;stroke-width:4}
+.vpek{display:grid;background:#c9d8d0;border-radius:0 0 8px 8px;padding:0 0 8px}.vpek button{margin:0 5px;padding:8px 2px;min-height:56px;display:grid;justify-items:center;align-content:center;gap:2px}.vpek b{font-size:22px}.vpek small{font-size:12px;font-weight:500;overflow-wrap:anywhere}.vpek button:disabled{color:var(--ink);opacity:1}.vpek .r{background:#2f5a27;border-color:var(--ok)}.vpek .w{background:#6b2b1f;border-color:var(--bad)}
+.vvalg{display:grid;gap:12px}.vvalg button{padding:0;overflow:hidden;text-align:left}.vvalg svg{background:#c9d8d0}.vvalg span{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 14px 12px}.vvalg b{font-size:20px}.vvalg i{font-style:normal;font-size:15px}.vvalg small{grid-column:1/3;font-size:15px;font-weight:400;color:var(--mut)}
+.vdl{display:flex;flex-wrap:wrap;gap:8px}.vdl button{font-size:16px;padding:8px 14px}.vdl [aria-pressed=true]{border-color:var(--ink);background:#33655a}
 .emner{display:grid;gap:18px;margin-top:12px}.emner>div{display:grid;grid-template-columns:1fr auto;gap:4px 12px}.emner .bar{grid-column:1/3;margin:0}.emner .mut{grid-column:1/3;font-size:15px}
 </style>
 <section id="felt" class="view" aria-label="Spill">
@@ -1028,7 +1036,7 @@ const gyldig=x=>x.f?ANAVN[x.id.slice(2)]&&FOTO[x.f]:Q[x.id];
 const fbilde=(k,kl='foto')=>`<img class="${kl}" src="foto-${k}.jpg" width="${FOTO[k][3]}" height="${FOTO[k][4]}" alt="Foto av viltet du skal kjenne igjen">`;
 const home=()=>{clearInterval(timer);Z=null;G=null;F=H1=T1=Ar=null;Fv=null;show('home');stats();hero()};
 function show(v){mode=v;for(const x of['home','sikt','quiz','felt'])$(x).classList.toggle('on',x==v);scrollTo(0,0)}
-function stats(){const n=Object.values(S.sett).filter(Boolean).length;{const d=forfalt().length,v=Object.keys(S.rep).filter(finnes).length;$('s-rep').textContent=d?`${d} klare`:v?'Ingen i dag':'';const e=anslag();const g=dagerIgjen();$('s-klar').textContent=[e.nok?`Ca. ${e.sum} av 50`:'',g>0?`${g} ${g==1?'dag':'dager'} igjen`:g===0?'I dag!':''].filter(Boolean).join('\n')}for(const k of['sikt','sok','hagle','art','forv'])$('s-'+k).textContent=S[k]?`Best ${S[k]} %`:'';$('s-ov').textContent=n?`${n} av ${Q.length}`:`${Q.length} spørsmål`;$('s-tid').textContent=S.tid?`Best ${km(S.tid)}`:'';$('s-eks').textContent=S.eks?`Best ${S.eks}`:''}
+function stats(){const n=Object.values(S.sett).filter(Boolean).length;{const d=forfalt().length,v=Object.keys(S.rep).filter(finnes).length;$('s-rep').textContent=d?`${d} klare`:v?'Ingen i dag':'';const e=anslag();const g=dagerIgjen();$('s-klar').textContent=[e.nok?`Ca. ${e.sum} av 50`:'',g>0?`${g} ${g==1?'dag':'dager'} igjen`:g===0?'I dag!':''].filter(Boolean).join('\n')}for(const k of['sikt','sok','hagle','art','forv'])$('s-'+k).textContent=S[k]?`Best ${S[k]} %`:'';$('s-ov').textContent=n?`${n} av ${Q.length}`:`${Q.length} spørsmål`;{const b=Object.keys(S.vb||{}).length;$('s-vaap').textContent=b?`${b} av ${Object.keys(VAAP).length} våpen`:''}$('s-tid').textContent=S.tid?`Best ${km(S.tid)}`:'';$('s-eks').textContent=S.eks?`Best ${S.eks}`:''}
 function pickCat(){show('quiz');const row=(k,n,t)=>`<button data-c="${k}" ${n?'':'disabled'}><span>${t}</span><span class="mut">${n}</span></button>`;S.feil=S.feil.filter(i=>Q[i]);
  box.innerHTML=`<div class="top"><button data-home>Avslutt</button></div><h2>Hva vil du øve på?</h2><div class="cats">${row('alle',Q.length,'Blandet')}${S.feil.length?row('feil',S.feil.length,'Dem jeg svarte feil på'):''}${Object.entries(CAT).map(([k,t])=>row(k,Q.filter(q=>q.c==k).length,t)).join('')}</div>`;
  box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c;const l=k=='alle'?Q:k=='feil'?Q.filter(q=>S.feil.includes(q.id)):Q.filter(q=>q.c==k);startOv(k,l)})}
@@ -1088,6 +1096,99 @@ const MN=['januar','februar','mars','april','mai','juni','juli','august','septem
 const ds=m=>`${m%100}. ${MN[(m/100|0)-1]}`,inn=(m,a,b)=>!(m>=1224&&m<=1231)&&(a<=b?m>=a&&m<=b:m>=a||m<=b);
 let J=null;
 function nyTid(){let a,m;do{a=T[R()*T.length|0];let d;if(R()<.65){const e=a[1+(R()*2|0)];d=new Date(2027,(e/100|0)-1,e%100+(R()*31|0)-15)}else d=new Date(2027,R()*12|0,1+R()*28|0);m=(d.getMonth()+1)*100+d.getDate()}while(m>=320&&m<=426||J.f&&J.f==a[0]);J.f=a[0];J.a=a;J.d=m}
+/* ---- Kjenn våpenet: velg våpen, lær delene, ta testen ----
+   Hver del: [navn, hva den gjør, festepunkt x, y, vital (1/0), svg]. Vital = null når vi ikke spør. */
+const VT='#8b5a34',VT2='#a06c42',ST='#343c42',ST2='#4b555c',BL='#c3ccd0',SO='#1b1f22';
+const vr=(x,y,w,h,f,r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,vp=(d,f)=>`<path d="${d}" fill="${f}"/>`,vs=(d,f,w)=>`<path class="st" d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const VD={
+ kolbe:'Støtter våpenet mot skulderen og kinnet.',kappe:'Ligger mot skulderen og demper rekylen.',forsk:'Her holder den fremre hånda.',
+ avtr:'Trekkes bakover for å løse ut skuddet.',boyle:'Verner så skuddet ikke løses ut ved et uhell.',sikr:'Sperrer mekanismen. Den kan svikte, så våpenet er først trygt når det er tomt.',
+ korn:'Lite punkt ytterst som du ser over fuglen eller leirdua med.',skinne:'Flat linje oppå løpet som leder blikket framover.',choke:'Innsnevring ytterst i løpet. Den bestemmer hvor mye haglene sprer seg.',
+ hendel:'Vris til side for å åpne hagla, så du kan lade og tømme.',bask:'Holder løpene og mekanismen sammen. På en hagle som brekkes, kalles den også baskyle.'};
+const kolbeP=(x0)=>vp(`M34 108 L206 98 Q244 97 266 112 L${x0} 104 L${x0} 140 Q306 146 294 176 Q288 192 268 187 Q246 166 214 168 L34 204 Z`,VT)+vs('M60 118 Q140 108 206 106',VT2,4)+vs('M276 150 L292 166 M268 158 L284 174 M284 143 L298 157','#6f4526',2.5);
+const kolbeR=vp('M34 112 L214 102 Q280 100 332 102 L332 130 Q270 134 220 152 L34 200 Z',VT)+vs('M60 122 Q150 112 230 110',VT2,4);
+const kappeP=(a,b)=>vp(`M20 ${a} L34 ${a} L34 ${b} L20 ${b+1} Q15 ${(a+b)/2} 20 ${a} Z`,SO);
+const boyle=(x,y,w=70)=>vs(`M${x} ${y} Q${x+4} ${y+34} ${x+w/2} ${y+34} Q${x+w-3} ${y+34} ${x+w} ${y}`,ST,6);
+const avtr=(x,y)=>vs(`M${x} ${y} Q${x-7} ${y+12} ${x+3} ${y+25}`,ST2,6);
+const vent=(a,b,y)=>{let o='';for(let x=a;x<b;x+=46)o+=vr(x,y,8,6,ST2,0);return o};
+const VAAP={
+ rifle:{n:'Boltrifle',t:'Mest brukt på elg, hjort, rådyr og villrein.',d:{
+  pipe:['Pipe','Kalles også løp. Kula går gjennom den, og riflingen inni gir kula rotasjon.',790,100,1,vp('M478 91 L936 95 L936 107 L478 111 Z',ST)+vs('M490 96 L925 98',ST2,3)],
+  munn:['Munning','Åpningen ytterst, der kula forlater våpenet.',943,101,null,vr(934,93,13,16,ST2,3)],
+  forsk:['Forskjefte',VD.forsk,570,122,null,vp('M330 106 L640 106 Q654 108 648 118 Q640 128 610 130 L470 142 L330 142 Z',VT)+vs('M490 114 L624 112',VT2,4)],
+  kolbe:['Kolbe',VD.kolbe,150,150,0,kolbeP(331)],kappe:['Bakkappe',VD.kappe,25,156,0,kappeP(108,204)],
+  laas:['Låskasse','Her er pipa festet, og her går sluttstykket fram og tilbake.',462,101,1,vr(332,88,150,22,ST2,6)+vr(384,90,54,11,SO,3)],
+  slutt:['Sluttstykke','Fører patronen inn i kammeret, låser bak den og trekker ut tomhylsa.',410,96,1,vp('M296 92 Q290 100 296 108 L334 109 L334 89 Z',BL)+vr(386,91,50,9,BL,3)],
+  hev:['Hevarm','Løftes og trekkes bakover når du skal lade om eller tømme.',329,126,null,vs('M340 100 L332 118',BL,8)+'<circle cx="329" cy="126" r="9" fill="'+SO+'"/>'],
+  sikr:['Sikring',VD.sikr,309,85,null,vr(301,82,20,8,'#d9b45a',4)],
+  boyle:['Avtrekkerbøyle',VD.boyle,352,177,null,boyle(316,142,72)],avtr:['Avtrekker',VD.avtr,357,155,null,avtr(357,143)],
+  mag:['Magasin','Holder patronene klare til neste ladning.',428,150,0,vp('M396 141 L462 141 L459 160 L399 163 Z',SO)],
+  sikte:['Kikkertsikte','Forstørrer målet og viser hvor du sikter.',575,52,0,vp('M256 34 L300 34 L322 43 L528 43 L552 30 L612 30 L612 74 L552 74 L528 61 L322 61 L300 70 L256 70 Z',SO)+vr(414,31,24,13,ST,3)+vs('M560 38 L604 38',ST2,3)],
+  mont:['Montasje','Fester siktet til våpenet. Sitter den løst, flytter treffpunktet seg.',368,76,null,vr(358,40,20,50,ST2,3)+vr(462,40,20,50,ST2,3)],
+  reim:['Reimbøyle','Her festes bærereima.',92,201,null,vs('M84 194 Q82 212 92 212 Q102 212 100 191',ST,5)+vs('M600 131 Q600 146 609 146 Q618 146 617 129',ST,5)]}},
+ bokk:{n:'Over/under-hagle',t:'To løp oppå hverandre. Brekkes når du lader.',d:{
+  pipe:['Piper','Kalles også løp. Haglene går gjennom dem. De er glatte inni.',760,104,1,vr(440,89,508,15,ST,2)+vr(440,106,508,15,ST,2)+vs('M450 93 L940 93 M650 110 L940 110',ST2,3)],
+  skinne:['Siktskinne',VD.skinne,640,82,0,vr(430,79,518,5,ST2,1)+vent(450,940,83)],korn:['Siktekorn',VD.korn,944,75,0,'<circle cx="944" cy="75" r="6" fill="#2f7d4a"/>'],
+  choke:['Choke',VD.choke,957,105,0,vr(948,87,18,18,BL,2)+vr(948,105,18,18,BL,2)],
+  forsk:['Forskjefte',VD.forsk+' På denne hagla må den av når piper og låskasse skal skilles.',560,130,1,vp('M442 113 L640 113 Q660 116 650 128 Q640 140 600 141 L442 141 Z',VT)+vs('M470 124 L620 122',VT2,4)],
+  laas:['Låskasse',VD.bask,390,112,1,vp('M331 98 Q340 86 366 84 L442 84 L442 141 L352 141 L331 138 Z',BL)+vs('M360 120 Q380 100 404 114 Q420 124 430 106','#8d999f',2.5)],
+  hendel:['Åpningshendel',VD.hendel,332,86,null,vp('M300 99 Q318 83 350 77 L374 77 L374 85 L346 87 Q324 93 306 104 Z',ST)],
+  sikr:['Sikring',VD.sikr,283,105,null,vp('M268 109 L272 102 L290 99 L297 103 L297 109 Z','#d9b45a')],
+  boyle:['Avtrekkerbøyle',VD.boyle,376,177,null,boyle(338,140,76)],avtr:['Avtrekker',VD.avtr,373,155,null,avtr(372,142)],
+  kolbe:['Kolbe',VD.kolbe,150,150,null,kolbeP(332)],kappe:['Bakkappe',VD.kappe,25,156,0,kappeP(108,204)]}},
+ side:{n:'Side/side-hagle',t:'To løp ved siden av hverandre. Brekkes når du lader.',d:{
+  pipe:['Piper','Kalles også løp. Haglene går gjennom dem. De er glatte inni.',740,101,1,vr(418,88,544,10,ST2,2)+vr(418,92,546,17,ST,2)+vs('M430 97 L954 97',ST2,3)],
+  korn:['Siktekorn',VD.korn,952,83,0,'<circle cx="952" cy="83" r="6" fill="#2f7d4a"/>'],
+  forsk:['Forskjefte',VD.forsk+' På denne hagla må den av når piper og låskasse skal skilles.',500,117,1,vp('M420 108 L570 108 Q574 114 556 119 L480 130 L420 130 Z',VT)+vs('M438 115 L540 113',VT2,3)],
+  laas:['Låskasse',VD.bask,385,110,1,vp('M331 100 Q340 90 362 87 L420 87 L420 130 L350 132 L331 128 Z',BL)+vs('M352 116 Q372 98 392 110 Q404 118 412 102','#8d999f',2.5)],
+  hendel:['Åpningshendel',VD.hendel,332,88,null,vp('M300 98 Q318 86 350 80 L372 80 L372 88 L346 90 Q324 95 304 103 Z',ST)],
+  sikr:['Sikring',VD.sikr,281,97,null,vp('M266 102 L270 95 L288 93 L296 97 L296 102 Z','#d9b45a')],
+  boyle:['Avtrekkerbøyle',VD.boyle,370,165,null,boyle(322,130,92)],avtr:['Avtrekkere',VD.avtr+' Her er det én for hvert løp.',378,144,null,avtr(356,131)+avtr(384,131)],
+  kolbe:['Kolbe',VD.kolbe,150,146,null,kolbeR],kappe:['Bakkappe',VD.kappe,25,156,0,kappeP(112,200)]}},
+ auto:{n:'Halvautomatisk hagle',t:'Ett løp. Lader om selv etter skuddet.',d:{
+  pipe:['Pipe','Kalles også løp. Haglene går gjennom den. Den er glatt inni.',800,99,1,vr(520,90,428,18,ST,2)+vs('M530 95 L940 95',ST2,3)],
+  skinne:['Siktskinne',VD.skinne,660,82,0,vr(520,79,428,5,ST2,1)+vent(540,940,83)],korn:['Siktekorn',VD.korn,942,75,0,'<circle cx="942" cy="75" r="6" fill="#2f7d4a"/>'],
+  choke:['Choke',VD.choke,957,99,0,vr(948,88,18,22,BL,2)],
+  rorm:['Magasinrør','Ligger under løpet og holder patronen som er klar til neste skudd.',738,119,0,vr(690,111,54,15,ST2,3)+vr(740,109,22,19,BL,5)],
+  forsk:['Forskjefte',VD.forsk,610,124,0,vp('M522 106 L690 106 Q706 110 700 124 Q692 138 660 139 L522 139 Z',VT)+vs('M545 117 L670 115',VT2,4)],
+  laas:['Låskasse','Her er pipa festet, og her ligger mekanismen.',390,104,1,vp('M331 98 Q340 82 372 80 L522 80 L522 139 L331 139 Z',ST2)+vr(434,90,70,24,SO,3)],
+  slutt:['Sluttstykke','Fører patronen inn i kammeret, låser bak den og trekker ut tomhylsa.',486,102,1,vr(437,93,64,18,BL,3)],
+  lade:['Ladehendel','Trekkes bakover for hånd når du lader den første patronen eller tømmer.',455,102,null,vr(446,97,22,10,SO,5)],
+  boyle:['Avtrekkerbøyle',VD.boyle,390,175,null,boyle(350,139,80)],avtr:['Avtrekker',VD.avtr,391,154,null,avtr(390,141)],
+  sikr:['Sikring',VD.sikr,358,144,null,'<circle cx="359" cy="145" r="8" fill="#d9b45a"/>'],
+  kolbe:['Kolbe',VD.kolbe,150,150,0,kolbeP(332)],kappe:['Bakkappe',VD.kappe,25,156,0,kappeP(108,204)]}}};
+const VREK={rifle:['kolbe','kappe','forsk','pipe','munn','laas','slutt','sikr','hev','mag','boyle','avtr','mont','sikte','reim'],bokk:['kolbe','kappe','sikr','pipe','choke','skinne','korn','boyle','avtr','laas','forsk','hendel'],side:['kolbe','kappe','sikr','pipe','korn','boyle','avtr','laas','forsk','hendel'],auto:['kolbe','kappe','pipe','choke','skinne','korn','rorm','boyle','avtr','laas','slutt','lade','sikr','forsk']};
+/* Utsnitt rundt delen, og en liten oversikt når utsnittet er mindre enn hele våpenet */
+const vsvg=(w,on,box,alt,ekstra='')=>`<svg class="vsv" viewBox="${box}" role="img" aria-label="${esc(alt)}">${VREK[w].map(k=>`<g class="vd${k==on?' on':''}">${VAAP[w].d[k][5]}</g>`).join('')}${ekstra}</svg>`;
+const VSM={sikr:1,avtr:1,boyle:1,hev:1,slutt:1,mag:1,mont:1,hendel:1,lade:1,korn:1,choke:1,munn:1,kappe:1,laas:1,reim:1,rorm:1};
+const vdel=(w,k,alt)=>{if(!VSM[k])return vsvg(w,k,'0 10 1000 225',alt);const x=Math.max(0,Math.min(580,VAAP[w].d[k][2]-210)),r=`<rect class="ram" x="${x+3}" y="13" width="414" height="219" rx="8"/>`;return vsvg(w,k,`${x} 5 420 225`,alt)+`<div class="over" aria-hidden="true">${vsvg(w,k,'0 10 1000 225','',r)}</div>`};
+let Vq=null;const VN=10;
+function startVaap(){show('quiz');S.vb=S.vb||{};S.vk=S.vk||{};Vq=null;
+ box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>Velg våpen</h2><p class="mut" style="margin:8px 0 14px">Lær navnet på delene, hva de gjør, og hvilke som er vitale.</p><div class="vvalg">${Object.entries(VAAP).map(([k,v])=>`<button data-w="${k}">${vsvg(k,'','0 10 1000 225','')}<span><b>${v.n}</b><i>${S.vb[k]?`Best ${S.vb[k]} av ${VN}`:''}</i><small>${v.t}</small></span></button>`).join('')}</div>`;
+ box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>vside(b.dataset.w))}
+function vside(w,k){const v=VAAP[w],d=k&&v.d[k];
+ box.innerHTML=`<div class="top"><button id="vtil">Velg et annet våpen</button></div><h2 style="margin-bottom:12px">${v.n}</h2><div class="vram">${k?vdel(w,k,d[0]):vsvg(w,'','0 10 1000 225',v.n)}</div><button class="go" id="vst" style="width:100%">Start testen</button><h3 style="margin:22px 0 10px">Se delene først</h3>${k?`<div class="ex" role="status" style="margin:0 0 12px"><b>${d[0]}</b><p>${d[1]}</p>${d[4]!=null?`<p class="mut">${d[4]?'Vital våpendel.':'Ikke en vital våpendel.'}</p>`:''}</div>`:'<p class="mut" style="margin-bottom:12px">Trykk på et navn, så ser du hvor delen er og hva den gjør.</p>'}<div class="vdl">${Object.entries(v.d).map(([a,x])=>`<button data-d="${a}" aria-pressed="${a==k}">${x[0]}</button>`).join('')}</div>`;
+ $('vtil').onclick=()=>{startVaap()};$('vst').onclick=()=>startVq(w);box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{vside(w,b.dataset.d);box.querySelector(`[data-d="${b.dataset.d}"]`).focus({preventScroll:true})});if(!k)scrollTo(0,0)}
+/* Ti spørsmål: fire navn, tre pek, ett om bruk, to om vitale deler. Deler du har bommet på kommer først. */
+function startVq(w){const D=VAAP[w].d,al=Object.keys(D),pri=k=>S.vk[w+k]==null?1:S.vk[w+k]?2:0,l=shuf(al).sort((a,b)=>pri(a)-pri(b)),sp=[];
+ l.slice(0,8).forEach((k,i)=>sp.push({t:i<4?'navn':i<7?'pek':'bruk',k}));
+ const vi=shuf(al.filter(k=>D[k][4]===1)),iv=shuf(al.filter(k=>D[k][4]===0));sp.push({t:'vit',k:vi[0]},{t:'vit',k:R()<.35?vi[1]:iv[0]});
+ for(const q of sp){if(q.t=='vit')continue;const fj=(a,b)=>Math.hypot(D[a][2]-D[b][2],D[a][3]-D[b][3]);q.o=[q.k];for(const k of shuf(al)){if(q.o.length>=4)break;if(!q.o.includes(k)&&(q.t!='pek'||q.o.every(x=>fj(x,k)>62)))q.o.push(k)}q.o=q.t=='pek'?q.o.sort((a,b)=>D[a][2]-D[b][2]):shuf(q.o)}
+ Vq={w,i:0,r:0,l:shuf(sp),log:[]};rVq();scrollTo(0,0)}
+function rVq(){const w=Vq.w,D=VAAP[w].d,q=Vq.l[Vq.i],d=D[q.k],sv=q.a!=null,vit=q.t=='vit',rett=vit?(d[4]?'ja':'nei'):q.k,ok=sv&&q.a==rett,nv=k=>D[k][0],kl=k=>sv?(k==rett?'r':k==q.a?'w':''):'';
+ const spm={navn:'Hva heter delen?',pek:`Hvilket nummer peker på: ${nv(q.k).toLowerCase()}?`,bruk:'Hvilken del er dette?',vit:`${nv(q.k)}: vital våpendel?`}[q.t];
+ let bilde='',svar='';
+ if(q.t=='pek'){const n=q.o.length,px=i=>(i+.5)*1000/n;bilde=vsvg(w,sv?q.k:'','0 10 1000 300',VAAP[w].n+' med '+n+' nummererte streker',q.o.map((k,i)=>`<path class="strek" d="M${D[k][2]} ${D[k][3]} L${px(i)} 262 L${px(i)} 310"/><circle class="prikk" cx="${D[k][2]}" cy="${D[k][3]}" r="8"/>`).join(''));svar=`<div class="vpek" style="grid-template-columns:repeat(${n},1fr)">${q.o.map((k,i)=>`<button data-v="${k}" class="${kl(k)}" ${sv?'disabled':''}><b>${i+1}</b>${sv?`<small>${nv(k)}</small>`:''}</button>`).join('')}</div>`}
+ else{bilde=q.t=='bruk'&&!sv?vsvg(w,'','0 10 1000 225',VAAP[w].n):vdel(w,q.k,sv||vit?d[0]:'Delen er merket med oransje');
+  svar=vit?`<div class="two opts" style="margin-top:0">${[['ja','Ja, vital'],['nei','Nei']].map(([k,t])=>`<button data-v="${k}" style="text-align:center" class="${kl(k)}" ${sv?'disabled':''}>${t}</button>`).join('')}</div>`:`<div class="opts">${q.o.map(k=>`<button data-v="${k}" class="${kl(k)}" ${sv?'disabled':''}>${nv(k)}</button>`).join('')}</div>`}
+ const hj=vit?'En vital del må til for at våpenet skal virke.':q.t=='bruk'?`Den er merket med oransje.`:d[1];
+ box.innerHTML=`<div class="top"><button data-home>Avslutt</button><span>${Vq.i+1} av ${VN}</span><span>${km(Vq.r)} poeng</span></div><div class="bar"><i style="width:${(Vq.i+1)/VN*100}%"></i></div><p class="mut">${VAAP[w].n}</p><h2 class="q">${spm}</h2>${q.t=='bruk'?`<p style="margin-bottom:12px">${d[1]}</p>`:''}<div class="vram${q.t=='pek'?' pek':''}">${q.t=='bruk'&&q.h&&!sv?vdel(w,q.k,'Delen er merket med oransje'):bilde}</div>${q.h&&!sv&&q.t!='bruk'?`<p class="tips" role="status">${hj}</p>`:''}${svar}${sv||q.h?'':'<button class="hk" id="hk">Hint</button>'}${sv?`<div class="ex" role="status"><b class="${ok?'v-ok':'v-bad'}">${ok?(q.h?'Riktig, med hint':'Riktig'):vit?'Feil':'Feil. Riktig svar: '+nv(q.k)}</b><p>${d[1]}</p>${vit?`<p>${d[4]?(q.k=='forsk'?'Forskjeftet er vitalt på våpen som brekkes og spennes.':'Pipe, låskasse og sluttstykke er vitale deler.')+' Tar du med deg en vital del, kan ingen bruke våpenet.':q.k=='forsk'?'Forskjeftet er bare vitalt på våpen som spennes når du brekker dem.':'Den står ikke på lista over vitale deler i våpenforskrifta.'}</p>`:!ok?`<p class="mut"><b>${nv(q.a)}:</b> ${D[q.a][1]}</p>`:''}${vit?'<p class="src">Våpenforskrifta § 1-1</p>':/^(pipe|laas|slutt|avtr|sikr|sikte|mag|forsk|kolbe|hendel)$/.test(q.k)?'<p class="src">Våpenkompendium 2019, skyting.no</p>':''}${mld('Kjenn våpenet: '+VAAP[w].n+', '+spm+' Fasit: '+(vit?rett:nv(q.k)))}</div><div class="nav"><button class="go" id="nest">${Vq.i<VN-1?'Neste':'Se resultatet'}</button></div>`:''}`;
+ box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{q.a=b.dataset.v;const g=q.a==rett;if(g)Vq.r+=q.h?.5:1;if(!vit)S.vk[w+q.k]=g&&!q.h?1:0;save();Vq.log.push([q,g]);rVq();$('nest').focus({preventScroll:true});$('nest').scrollIntoView({block:'nearest'})});
+ if($('hk'))$('hk').onclick=()=>{q.h=1;rVq()};
+ if($('nest'))$('nest').onclick=()=>{if(++Vq.i<VN){rVq();scrollTo(0,0)}else sluttVq()}}
+function sluttVq(){const w=Vq.w,D=VAAP[w].d,r=Vq.r,ny=r>(S.vb[w]||0);S.vb[w]=Math.max(S.vb[w]||0,r);save();const f=[...new Set(Vq.log.filter(l=>!l[1]).map(l=>l[0].k))];
+ box.innerHTML=`<div class="top"><button data-home>Til forsiden</button></div><h2>${VAAP[w].n}</h2><p class="big">${km(r)} av ${VN}</p>${ny?'<p>Dette er din beste runde med dette våpenet.</p>':''}${f.length?`<div class="rev"><h3>Se en gang til på disse</h3><p class="mut">De kommer først neste gang.</p>${f.map(k=>`<div><b>${D[k][0]}</b><span class="mut">${D[k][1]}${D[k][4]!=null?D[k][4]?' Vital del.':' Ikke vital.':''}</span></div>`).join('')}</div>`:''}<div class="nav"><button class="go" id="om">Ny runde</button><button id="vtil">Velg våpen</button></div><div class="nav">${delk(`Jeg fikk ${km(r)} av ${VN} på delene til ${VAAP[w].n.toLowerCase()} i Jegertrening. Kan du flere?`)}</div>`;$('om').onclick=()=>startVq(w);$('vtil').onclick=startVaap;scrollTo(0,0)}
+/* ---- slutt våpen */
 function startTid(){show('quiz');J={r:0,w:0,til:0,fb:''};box.innerHTML=`<div class="top"><button data-home>Avslutt</button></div><h2>Er det jakttid?</h2><p style="margin:12px 0">Du får en art og en dato. Svar så mange du klarer på 60 sekunder.</p><p class="mut">Tidene er de ordinære hovedreglene. Lokale regler kan gi kortere eller lengre jakttid, og elg, hjort, rådyr og bever må være åpnet for jakt i kommunen.</p><div class="nav"><button class="go" id="tstart">Start</button></div>`;
  $('tstart').onclick=()=>{J.til=Date.now()+6e4;nyTid();rTid();clearInterval(timer);timer=setInterval(()=>{if(!J||!$('t-k'))return clearInterval(timer);const s=Math.ceil((J.til-Date.now())/1000);if(s<=0){clearInterval(timer);sluttTid()}else $('t-k').textContent=s+' sek'},250)}}
 function rTid(){box.innerHTML=`<div class="top"><button data-home>Avslutt</button><span id="t-k"></span><span>${km(J.r)} poeng</span></div><p class="art">${J.a[0]}</p><p class="date">${ds(J.d)}</p><div class="two"><button id="t-ja">Jakttid</button><button id="t-nei">Ikke jakttid</button></div><button class="hk" id="hk">Hint: når starter jakta?</button><p id="t-fb" role="status">${J.fb}</p>`;$('hk').onclick=()=>{J.h=1;$('hk').outerHTML=`<p class="tips" style="margin:12px 0 0">Jakta starter ${ds(J.a[1])}.</p>`};
@@ -1482,7 +1583,7 @@ function hero(){const cn=$('hero');if(!cn.clientWidth)return;const c=cn.getConte
  animal(c,E('hjort',488,{male:1,y:380}),0,31);c.restore()}
 const ro=new ResizeObserver(()=>{if(mode=='home')hero();else if(mode=='sikt')draw();else fdraw()});ro.observe($('fst'));ro.observe($('hero'));ro.observe($('stage'));
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))home()});
-$('m-sikt').onclick=startSikt;$('m-sok').onclick=startSok;$('m-hag').onclick=startHagle;$('m-art').onclick=startArt;$('m-ov').onclick=pickCat;$('m-eks').onclick=startEks;$('m-tid').onclick=startTid;$('m-rep').onclick=startRep;$('m-klar').onclick=startKlar;$('m-forv').onclick=startForv;
+$('m-sikt').onclick=startSikt;$('m-sok').onclick=startSok;$('m-hag').onclick=startHagle;$('m-art').onclick=startArt;$('m-ov').onclick=pickCat;$('m-eks').onclick=startEks;$('m-tid').onclick=startTid;$('m-rep').onclick=startRep;$('m-klar').onclick=startKlar;$('m-forv').onclick=startForv;$('m-vaap').onclick=startVaap;
 if(!S.v2){S.v2=1;for(const i of S.feil)if(Q[i])S.rep[i]=S.rep[i]||[0,idag()];save()}
 const boot=d=>{stats();hero();if(d&&d.Z&&d.Z.l&&d.Z.l.every(gyldig)){Z=d.Z;show('quiz');if(Z.t=='eks')clock();render()}};
 boot();

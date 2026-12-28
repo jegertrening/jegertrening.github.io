@@ -1640,10 +1640,12 @@ const boot=()=>{try{history.replaceState(null,'')}catch{}stats();hero();const z=
 /* Besøksteller (GoatCounter): teller åpning av siden og hvilken modus som startes. Aldri svar, resultater eller eksamensdato.
    Lagrer ingenting på enheten, og teller ikke når nettleseren ber om å slippe sporing. */
 const TELLER='jegertrening';
-const tellBesok=(p,t,e)=>{if(location.hostname!='jegertrening.github.io'||navigator.webdriver||navigator.doNotTrack=='1'||navigator.globalPrivacyControl)return;let r='';try{r=document.referrer&&new URL(document.referrer).hostname}catch{}
+const tellBesok=(p,t,e)=>{if(location.hostname!='jegertrening.github.io'||navigator.webdriver||navigator.doNotTrack=='1'||navigator.globalPrivacyControl)return;let r='';try{if(localStorage.getItem('jegertrening-ikke-tell'))return}catch{}try{r=document.referrer&&new URL(document.referrer).hostname}catch{}
+ const ua=navigator.userAgent;r=/Instagram/.test(ua)||/(^|\.)instagram\.com$/.test(r)?'www.instagram.com':/musical_ly|Bytedance|TikTok/i.test(ua)||/(^|\.)tiktok\.com$/.test(r)?'www.tiktok.com':/FBAN|FBAV/.test(ua)||/(^|\.)facebook\.com$/.test(r)?'www.facebook.com':r;
  const q=new URLSearchParams({p,t,rnd:Math.random().toString(36).slice(2)});if(e)q.set('e','true');else if(r&&r!=location.hostname)q.set('r','https://'+r+'/');new Image().src=`https://${TELLER}.goatcounter.com/count?${q}`};
 tellBesok('/','Jegertrening');
-document.addEventListener('click',e=>{const b=e.target.closest('.modes button[id^="m-"]');if(b)tellBesok('spill-'+b.id.slice(2),b.querySelector('b').textContent,1)});
+document.addEventListener('click',e=>{const b=e.target.closest('.modes button[id^="m-"]');if(b)return tellBesok('spill-'+b.id.slice(2),b.querySelector('b').textContent,1);
+ const g=e.target.closest('#g-1,#g-2,#g-3,#i-start'),v=g&&({'g-1':['start','Fem lette spørsmål'],'g-2':['sikt','I siktet'],'g-3':['klar','Hvor klar er du?']}[g.id]||{ny:['start','Fem lette spørsmål'],litt:['ov','Øving'],snart:['eks','Tentamen']}[iSv]);if(v)tellBesok('spill-'+v[0],v[1],1)});
 boot();
 }
 if('serviceWorker'in navigator&&location.protocol=='https:'||location.hostname=='localhost')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
